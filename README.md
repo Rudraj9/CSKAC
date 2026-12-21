@@ -1,1 +1,59 @@
 # KAC
+
+Website of the Department of Computer Science & IT, Kendrapara Autonomous College.
+
+## Start the website
+
+```
+pip install -r requirements.txt     (first time only)
+python setup_database.py            (first time only, needs PostgreSQL)
+python server.py
+```
+
+Open http://127.0.0.1:8000. The first time, the window shows a link for creating the admin account.
+After that, sign in at http://127.0.0.1:8000/admin/ or use "Admin login" at the top of the site.
+
+Forgot the password? Run `python server.py reset-password` and create the account again. Nothing else is lost.
+
+## What the admin can do
+
+| Page | Use it for |
+| --- | --- |
+| Notices | Title, date, details, PDF or picture, web link. Important notices stay at the top. The latest three show on the home page. |
+| Events | The list on News & events. The newest also show on the home page. |
+| Photos | Albums for each gallery section: Freshers, Farewell, Picnic, Seminars, Pujas and so on. New sections can be added. |
+| Alumni | Search registrations, download them for Excel, delete wrong entries. |
+| Account | Change the password. |
+
+A gallery section appears on the website once it has photos.
+
+## Where things are
+
+| Folder or file | Contents |
+| --- | --- |
+| `*.html`, `css/`, `js/` | The public pages. Edit faculty in `faculty.html` and courses in `academics.html`. |
+| `data/content.js` | Notices, events and albums, written by the admin area |
+| `uploads/` | Photos and PDFs uploaded by the admin |
+| PostgreSQL database `KAC` | Alumni registrations, in the table `alumni` |
+| `server.py`, `database.py`, `admin/` | The server, the database code and the admin pages |
+| `instance/` | Private: password hash, session key, database login, the last 30 versions of `content.js`, deleted files. **Never upload this folder to GitHub.** Git already ignores it. |
+
+The header, menu and footer are repeated in every page, so change them in all eight.
+
+## Put it online
+
+- **With the admin area online:** use a host that runs Python (Flask) and has permanent storage. Point its WSGI setting at `server:app` and turn on HTTPS, which the login needs. Create a PostgreSQL database there and put its address in the `DATABASE_URL` environment variable; the table is created automatically. The setup code is in `instance/setup-code.txt`; open `/admin/setup?code=` followed by that code.
+- **Without it:** any plain web host works, including GitHub Pages. Update the site on the office computer with `python server.py`, then upload the changed `data/` and `uploads/` folders. Alumni registration then works only by email.
+
+## Alumni database
+
+`setup_database.py` connects the site to the database `KAC` and gives the site its own login, `kac_site`, which is not an administrator. The connection address is saved in
+`instance/database.txt`. Running it again keeps all registrations.
+
+Make a backup now and then. It asks for the `postgres` password:
+
+```cmd
+pg_dump -U postgres -d KAC -f "%USERPROFILE%\Documents\alumni-backup.sql"
+```
+
+The backup has personal details in it, so keep it out of this folder and off GitHub.

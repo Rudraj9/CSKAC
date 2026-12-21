@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}{{ item.title }}{% endblock %}
+{% block body %}
+<p><a href="/admin/photos">All photos</a></p>
+<h1>{{ item.title }}</h1>
+<div class="split">
+  <section class="card">
+    <h2>Album details</h2>
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="token" value="{{ token() }}">
+      {% include "album_fields.html" %}
+      <div class="full"><label for="photos">Add more photos <i>(optional)</i></label><input id="photos" name="photos" type="file" accept=".jpg,.jpeg,.png,.webp" multiple><p class="small muted" data-count></p></div>
+      <div class="full"><button class="btn" data-busy="Saving…">Save album</button></div>
+    </form>
+    <form method="post" action="/admin/photos/{{ item.id }}/delete" class="below" data-confirm="Delete the album “{{ item.title }}” and its photos from the gallery?"><input type="hidden" name="token" value="{{ token() }}"><button class="linkish danger">Delete this album</button></form>
+  </section>
+  <section>
+    <h2>Photos in this album</h2>
+    <ul class="agrid">
+      {% for p in item.photos %}<li>
+        <img src="/{{ p.thumb or p.src }}" alt="{{ p.alt }}" loading="lazy">
+        <div class="acts">{% if loop.first %}<span>Cover photo</span>{% else %}<form method="post" action="/admin/photos/{{ item.id }}/{{ p.id }}/cover"><input type="hidden" name="token" value="{{ token() }}"><button class="linkish">Use as cover</button></form>{% endif %}
+        <form method="post" action="/admin/photos/{{ item.id }}/{{ p.id }}/delete" data-confirm="Delete this photo?"><input type="hidden" name="token" value="{{ token() }}"><button class="linkish danger">Delete</button></form></div>
+      </li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

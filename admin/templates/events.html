@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}Events{% endblock %}
+{% block body %}
+<h1>Events</h1>
+<div class="split">
+  <section class="card">
+    <h2>{{ "Edit event" if editing else "Add an event" }}</h2>
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="token" value="{{ token() }}">
+      <div class="full"><label for="title">Title</label><input id="title" name="title" value="{{ item.title }}" maxlength="150" required></div>
+      <div><label for="date">Date</label><input id="date" name="date" type="date" value="{{ item.date }}" required></div>
+      <div><label for="label">Show this instead of the date <i>(optional)</i></label><input id="label" name="label" value="{{ item.label }}" maxlength="40"></div>
+      <div class="full"><label for="text">Description</label><textarea id="text" name="text" rows="4" maxlength="3000" required>{{ item.text }}</textarea></div>
+      <div class="full"><label for="photo">Photo <i>(optional)</i></label>
+        {% if item.photo %}<img class="now" src="/{{ item.photo.thumb or item.photo.src }}" alt="Current photo">{% endif %}
+        <input id="photo" name="photo" type="file" accept=".jpg,.jpeg,.png,.webp">
+        {% if item.photo %}<label class="check"><input type="checkbox" name="remove_photo">Remove the photo</label>{% endif %}
+      </div>
+      <div class="full btns"><button class="btn" data-busy="Saving…">{{ "Save changes" if editing else "Publish event" }}</button>{% if editing %}<a class="btn plain" href="/admin/events">Cancel</a>{% endif %}</div>
+    </form>
+  </section>
+  <section>
+    <h2>On the website</h2>
+    <ul class="alist">
+      {% for e in items %}<li>
+        <div><b>{{ e.title }}</b><span>{{ e | nice_date }}</span></div>
+        <div class="acts"><a href="/admin/events/{{ e.id }}">Edit</a>
+        <form method="post" action="/admin/events/{{ e.id }}/delete" data-confirm="Delete the event “{{ e.title }}”?"><input type="hidden" name="token" value="{{ token() }}"><button class="linkish danger">Delete</button></form></div>
+      </li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

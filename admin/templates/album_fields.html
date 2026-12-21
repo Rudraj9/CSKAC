@@ -1,0 +1,7 @@
+<div><label for="section">Gallery section</label><select id="section" name="section">
+  {% for s in sections %}<option value="{{ s.id }}"{% if item.section == s.id %} selected{% endif %}>{{ s.name }}</option>{% endfor %}
+</select></div>
+<div><label for="new_section">Or a new section <i>(optional)</i></label><input id="new_section" name="new_section" value="{{ item.new_section }}" maxlength="40"></div>
+<div class="full"><label for="title">Event name</label><input id="title" name="title" value="{{ item.title }}" maxlength="100" placeholder="For example, Saraswati Puja 2026" required></div>
+<div><label for="date">Date <i>(optional)</i></label><input id="date" name="date" type="date" value="{{ item.date }}"></div>
+<div><label for="label">Show this instead of the date <i>(optional)</i></label><input id="label" name="label" value="{{ item.label }}" maxlength="40"></div>

@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}Alumni{% endblock %}
+{% block body %}
+<h1>Alumni</h1>
+<form method="get" class="finder">
+  <div><label for="search">Search</label><input id="search" name="search" type="search" value="{{ filters.search }}" placeholder="Name, email, phone, company or city"></div>
+  <div><label for="year">Year of passing</label><select id="year" name="year"><option value="">All years</option>{% for y in years %}<option{% if filters.year == y %} selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
+  <div><label for="status">Now</label><select id="status" name="status"><option value="">Everyone</option>{% for s in statuses %}<option{% if filters.status == s %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <button class="btn">Search</button>
+</form>
+{% set filtered = filters.search or filters.year or filters.status %}
+<div class="found">
+  <p><b>{{ total }}</b> {{ "registration" if total == 1 else "registrations" }}{% if filtered %} found. <a href="/admin/alumni">Show all</a>{% endif %}</p>
+  {% if total %}<a class="btn plain" href="{{ url_for('alumni_csv', **filters) }}">Download for Excel</a>{% endif %}
+</div>
+{% if people %}
+<div class="card scroll flush">
+  <table class="people-table">
+    <thead><tr><th scope="col">Name</th><th scope="col">Passed</th><th scope="col">Contact</th><th scope="col">Now</th><th scope="col">Registered</th></tr></thead>
+    <tbody>
+      {% for p in people %}<tr>
+        <td><a href="/admin/alumni/{{ p.id }}">{{ p.name }}</a></td>
+        <td>{{ p.year_of_passing }}</td>
+        <td><a href="mailto:{{ p.email }}">{{ p.email }}</a><br>{{ p.phone }}</td>
+        <td>{{ p.status }}{% if p.company %}<br><span class="muted">{{ p.company }}</span>{% endif %}</td>
+        <td>{{ p.registered_at.strftime("%d %b %Y") }}</td>
+      </tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if pages > 1 %}<p class="pager">{% if page > 1 %}<a href="{{ url_for('alumni', page=page-1, **filters) }}">Previous</a>{% endif %} Page {{ page }} of {{ pages }} {% if page < pages %}<a href="{{ url_for('alumni', page=page+1, **filters) }}">Next</a>{% endif %}</p>{% endif %}
+{% elif not filtered %}<p class="muted">Nobody has registered yet. Registrations from the Alumni page of the website appear here.</p>{% endif %}
+{% endblock %}

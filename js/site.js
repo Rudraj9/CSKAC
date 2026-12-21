@@ -1,0 +1,221 @@
+/* Menu, notices, events, gallery and forms for the department website. No libraries needed. */
+(function () {
+  'use strict';
+
+  var DEPT_EMAIL = 'hod.cs.kac@gmail.com';
+
+  function mailto(subject, body) {
+    return 'mailto:' + DEPT_EMAIL + '?subject=' + encodeURIComponent(subject) +
+      '&body=' + encodeURIComponent(body);
+  }
+
+  // Mobile menu
+  var menuBtn = document.querySelector('.menu-btn');
+  var nav = document.querySelector('.nav');
+  if (menuBtn && nav) {
+    menuBtn.addEventListener('click', function () {
+      menuBtn.setAttribute('aria-expanded', String(nav.classList.toggle('open')));
+    });
+  }
+
+  // ---------- Notices, events and photos from data/content.js ----------
+  var site = window.SITE || { notices: [], events: [], sections: [], albums: [] };
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December'];
+
+  // el('p', {className: 'x'}, 'text', child, ...): text is always added as text, never as HTML.
+  function el(tag, props) {
+    var node = Object.assign(document.createElement(tag), props || {});
+    for (var i = 2; i < arguments.length; i++) if (arguments[i]) node.append(arguments[i]);
+    return node;
+  }
+  function niceDate(item) {
+    if (item.label || !item.date) return item.label || '';
+    var d = item.date.split('-');
+    return Number(d[2]) + ' ' + MONTHS[d[1] - 1] + ' ' + d[0];
+  }
+  function when(item) {
+    return item.label ? el('span', { className: 'when' }, item.label) : el('time', { dateTime: item.date }, niceDate(item));
+  }
+  function newestFirst(list) {
+    return list.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+  }
+  function picture(photo, small) {
+    return el('img', { src: small && photo.thumb || photo.src, alt: photo.alt || '', loading: 'lazy', width: photo.w, height: photo.h });
+  }
+  function paragraphs(text) {
+    var box = document.createDocumentFragment();
+    (text || '').split(/\n+/).forEach(function (line) { if (line.trim()) box.append(el('p', null, line)); });
+    return box;
+  }
+
+  var notices = newestFirst(site.notices).sort(function (a, b) { return Boolean(b.important) - Boolean(a.important); });
+  document.querySelectorAll('[data-notices]').forEach(function (list) {
+    notices.slice(0, Number(list.dataset.notices) || notices.length).forEach(function (n) {
+      var links = el('p', { className: 'files' });
+      if (n.file) links.append(el('a', { href: n.file, target: '_blank' }, /\.pdf$/.test(n.file) ? 'Open the PDF' : 'Open the picture'));
+      if (n.link) links.append(el('a', { href: n.link }, 'More information'));
+      list.append(el('li', null, when(n), el('div', null,
+        el('h3', null, n.title, n.important ? el('span', { className: 'tag' }, 'Important') : null),
+        paragraphs(n.text), links.childNodes.length ? links : null)));
+    });
+    if (!notices.length) list.replaceWith(el('p', null, 'There are no department notices at the moment.'));
+  });
+  var homeNotices = document.getElementById('home-notices');
+  if (homeNotices) homeNotices.hidden = !notices.length;
+
+  var events = newestFirst(site.events);
+  var homeEvents = document.getElementById('home-events');
+  if (homeEvents) {
+    var lead = events.filter(function (e) { return e.photo; })[0];
+    if (lead) {
+      homeEvents.append(el('article', { className: 'news-lead' }, picture(lead.photo),
+        el('h3', null, lead.title), el('p', null, when(lead)), paragraphs(lead.text)));
+    }
+    var recent = el('ul', { className: 'events' });
+    events.filter(function (e) { return e !== lead; }).slice(0, 4).forEach(function (e) {
+      recent.append(el('li', null, when(e), el('div', null, el('h3', null, e.title), paragraphs(e.text))));
+    });
+    homeEvents.append(recent);
+  }
+  var allEvents = document.getElementById('all-events');
+  if (allEvents) {
+    events.forEach(function (e) {
+      allEvents.append(el('li', null, el('div', null, when(e)),
+        el('div', null, el('h3', null, e.title), paragraphs(e.text)), e.photo ? picture(e.photo, true) : null));
+    });
+  }
+
+  // Photo viewer: steps through the photos of one album.
+  var viewer = document.querySelector('dialog.viewer');
+  var openAlbum = function () { return false; };
+  if (viewer && viewer.showModal) {
+    var album, current;
+    var show = function (i) {
+      var n = album.photos.length;
+      current = (i + n) % n;
+      viewer.querySelector('img').src = album.photos[current].src;
+      viewer.querySelector('img').alt = album.photos[current].alt || '';
+      viewer.querySelector('p').textContent = album.title + (n > 1 ? ' (' + (current + 1) + ' of ' + n + ')' : '');
+      viewer.querySelector('[data-prev]').hidden = viewer.querySelector('[data-next]').hidden = n < 2;
+    };
+    openAlbum = function (a) { album = a; show(0); viewer.showModal(); return true; };
+    viewer.querySelector('[data-close]').addEventListener('click', function () { viewer.close(); });
+    viewer.querySelector('[data-prev]').addEventListener('click', function () { show(current - 1); });
+    viewer.querySelector('[data-next]').addEventListener('click', function () { show(current + 1); });
+    viewer.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') show(current - 1);
+      if (e.key === 'ArrowRight') show(current + 1);
+    });
+  }
+
+  // Gallery: one section for each kind of event. Sections without photos stay hidden.
+  var gallery = document.getElementById('gallery');
+  if (gallery) {
+    var bar = el('div', { className: 'filters' });
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'Show photos of');
+    gallery.append(bar);
+    var sections = site.sections.map(function (s) {
+      return { id: s.id, name: s.name, albums: newestFirst(site.albums.filter(function (a) { return a.section === s.id && a.photos.length; })) };
+    }).filter(function (s) { return s.albums.length; });
+
+    var choose = function (id) {
+      if (!sections.some(function (s) { return s.id === id; })) id = '';
+      bar.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.value === id)); });
+      gallery.querySelectorAll('section').forEach(function (s) { s.hidden = Boolean(id) && s.dataset.id !== id; });
+    };
+    [{ id: '', name: 'All' }].concat(sections).forEach(function (s) {
+      var b = el('button', { type: 'button', value: s.id }, s.name);
+      b.addEventListener('click', function () {
+        choose(s.id);
+        history.replaceState(null, '', s.id ? '#' + s.id : location.pathname + location.search);
+      });
+      bar.append(b);
+    });
+    sections.forEach(function (s) {
+      var list = el('ul', { className: 'photos' });
+      s.albums.forEach(function (a) {
+        var n = a.photos.length;
+        var link = el('a', { href: a.photos[0].src }, picture(a.photos[0], true), el('b', null, a.title),
+          el('span', null, [niceDate(a), n > 1 ? n + ' photos' : ''].filter(Boolean).join(', ')));
+        link.addEventListener('click', function (e) { if (openAlbum(a)) e.preventDefault(); });
+        list.append(el('li', null, link));
+      });
+      var part = el('section', null, el('h2', null, s.name), list);
+      part.dataset.id = s.id;
+      gallery.append(part);
+    });
+    choose(location.hash.slice(1));
+    window.addEventListener('hashchange', function () { choose(location.hash.slice(1)); });
+  }
+
+  // Contact form: opens the visitor's own email app with the message filled in.
+  var contact = document.getElementById('contact-form');
+  if (contact) {
+    contact.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var d = new FormData(contact);
+      window.location.href = mailto(d.get('subject'),
+        d.get('message') + '\n\n' + d.get('name') + '\n' + (d.get('phone') || ''));
+    });
+  }
+
+  // Alumni registration: saved by the website's server
+  var alumni = document.getElementById('alumni-form');
+  if (alumni) {
+    var msg = document.getElementById('alumni-msg');
+    var submit = alumni.querySelector('button[type=submit]');
+    var company = document.getElementById('company');
+
+    // Add new years to the list automatically.
+    var years = document.getElementById('year');
+    for (var y = Number(years.options[1].value) + 1; y <= new Date().getFullYear(); y++) {
+      years.insertBefore(el('option', null, String(y)), years.options[1]);
+    }
+
+    alumni.addEventListener('change', function (e) {
+      if (e.target.name !== 'status') return;
+      company.disabled = e.target.value === 'Higher studies';
+      if (company.disabled) company.value = '';
+    });
+
+    var report = function (text, bad, link) {
+      msg.hidden = false;
+      msg.className = 'full msg' + (bad ? ' bad' : '');
+      msg.textContent = text;
+      if (link) msg.append(' ', el('a', { href: link }, 'Send your details by email instead'), '.');
+      msg.focus();
+    };
+
+    alumni.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var data = new URLSearchParams(new FormData(alumni));
+      submit.disabled = true;
+      submit.textContent = 'Submitting…';
+      fetch(alumni.getAttribute('action'), { method: 'POST', body: data })
+        .then(function (r) { return r.json(); })
+        .then(function (answer) {
+          if (answer.ok) {
+            alumni.reset();
+            company.disabled = false;
+            report('Thank you. Your registration has been saved.');
+          } else if (answer.message) {
+            report(answer.message, true);
+          } else {
+            throw new Error('Not saved');
+          }
+        })
+        .catch(function () {
+          var lines = [];
+          data.forEach(function (v, k) { if (v) lines.push(k.replace(/_/g, ' ') + ': ' + v); });
+          report('Your registration could not be saved just now. Your answers are still in the form.',
+            true, mailto('Alumni registration', lines.join('\n')));
+        })
+        .then(function () {
+          submit.disabled = false;
+          submit.textContent = 'Submit registration';
+        });
+    });
+  }
+})();

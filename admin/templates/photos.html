@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}Photos{% endblock %}
+{% block body %}
+<h1>Photos</h1>
+<div class="split">
+  <section class="card">
+    <h2>Add an album</h2>
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="token" value="{{ token() }}">
+      {% include "album_fields.html" %}
+      <div class="full"><label for="photos">Photos <i>(choose one or more)</i></label><input id="photos" name="photos" type="file" accept=".jpg,.jpeg,.png,.webp" multiple required><p class="small muted" data-count></p></div>
+      <div class="full"><button class="btn" data-busy="Uploading…">Publish album</button></div>
+    </form>
+  </section>
+  <section>
+    <h2>In the gallery</h2>
+    {% for s, albums in groups %}
+    <h3>{{ s.name }}</h3>
+    {% if albums %}<ul class="alist">
+      {% for a in albums %}<li>
+        <img src="/{{ a.photos[0].thumb or a.photos[0].src }}" alt="" loading="lazy">
+        <div><b>{{ a.title }}</b><span>{{ a | nice_date }}, {{ a.photos | length }} photo{{ "" if a.photos | length == 1 else "s" }}</span></div>
+        <div class="acts"><a href="/admin/photos/{{ a.id }}">Edit or add photos</a></div>
+      </li>{% endfor %}
+    </ul>{% else %}<p class="muted small">No photos yet. This section appears in the gallery when you add some.</p>{% endif %}
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

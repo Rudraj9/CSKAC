@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Admin{% endblock %} | Department website admin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="/images/fav.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&amp;family=Hind:wght@400;500;600&amp;display=swap">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin">
+  <header class="abar">
+    <div class="wrap">
+      <a class="abrand" href="/admin/"><img src="/images/logo.png" width="172" height="172" alt=""><b>Website admin</b></a>
+      <div class="aright">
+        <a href="/index.html" target="_blank">View website</a>
+        {% if signed_in %}<form method="post" action="/admin/logout"><input type="hidden" name="token" value="{{ token() }}"><button class="linkish">Sign out</button></form>{% endif %}
+      </div>
+    </div>
+  </header>
+  {% if signed_in %}
+  <nav class="atabs" aria-label="Admin"><div class="wrap">
+    {% for url, name in [('/admin/notices','Notices'),('/admin/events','Events'),('/admin/photos','Photos'),('/admin/alumni','Alumni'),('/admin/account','Account')] %}
+    <a href="{{ url }}"{% if request.path.startswith(url) %} aria-current="page"{% endif %}>{{ name }}</a>
+    {% endfor %}
+  </div></nav>
+  {% endif %}
+  <main class="wrap amain">
+    {% for kind, text in get_flashed_messages(with_categories=true) %}<p class="msg {{ kind }}" role="status">{{ text }}</p>{% endfor %}
+    {% block body %}{% endblock %}
+  </main>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

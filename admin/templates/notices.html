@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block title %}Notices{% endblock %}
+{% block body %}
+<h1>Notices</h1>
+<div class="split">
+  <section class="card">
+    <h2>{{ "Edit notice" if editing else "Add a notice" }}</h2>
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="token" value="{{ token() }}">
+      <div class="full"><label for="title">Title</label><input id="title" name="title" value="{{ item.title }}" maxlength="150" required></div>
+      <div><label for="date">Date</label><input id="date" name="date" type="date" value="{{ item.date }}" required></div>
+      <div class="full"><label for="text">Details <i>(optional)</i></label><textarea id="text" name="text" rows="4" maxlength="3000">{{ item.text }}</textarea></div>
+      <div class="full"><label for="file">PDF or picture <i>(optional)</i></label>
+        {% if item.file %}<p class="small">Attached now: <a href="/{{ item.file }}" target="_blank">open file</a>. Choosing a new file replaces it.</p>{% endif %}
+        <input id="file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp">
+        {% if item.file %}<label class="check"><input type="checkbox" name="remove_file">Remove the attached file</label>{% endif %}
+      </div>
+      <div class="full"><label for="link">Web link <i>(optional)</i></label><input id="link" name="link" type="url" value="{{ item.link }}" placeholder="https://" maxlength="500"></div>
+      <label class="check full"><input type="checkbox" name="important"{% if item.important %} checked{% endif %}>Mark as important and keep it at the top</label>
+      <div class="full btns"><button class="btn" data-busy="Saving…">{{ "Save changes" if editing else "Publish notice" }}</button>{% if editing %}<a class="btn plain" href="/admin/notices">Cancel</a>{% endif %}</div>
+    </form>
+  </section>
+  <section>
+    <h2>On the website</h2>
+    {% if items %}<ul class="alist">
+      {% for n in items %}<li>
+        <div><b>{{ n.title }}</b><span>{{ n | nice_date }}{% if n.important %}, important{% endif %}{% if n.file %}, with file{% endif %}</span></div>
+        <div class="acts"><a href="/admin/notices/{{ n.id }}">Edit</a>
+        <form method="post" action="/admin/notices/{{ n.id }}/delete" data-confirm="Delete the notice “{{ n.title }}”?"><input type="hidden" name="token" value="{{ token() }}"><button class="linkish danger">Delete</button></form></div>
+      </li>{% endfor %}
+    </ul>{% else %}<p class="muted">No notices yet. The first one you publish will also appear on the home page.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

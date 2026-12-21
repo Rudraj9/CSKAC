@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}{{ person.name }}{% endblock %}
+{% block body %}
+<p><a href="/admin/alumni">All alumni</a></p>
+<h1>{{ person.name }}</h1>
+<div class="card person">
+  <dl>
+    {% set address = [person.street, person.city, person.state, person.pin_code] | select | join(", ") %}
+    {% for label, value in [("Year of passing", person.year_of_passing), ("Email", person.email), ("Phone", person.phone), ("Now", person.status), ("Company or organisation", person.company), ("Enrolment number", person.enrolment_no), ("Date of birth", person.date_of_birth.strftime("%d %B %Y") if person.date_of_birth), ("Address", address), ("Registered", person.registered_at.strftime("%d %B %Y, %I:%M %p"))] %}
+    <div><dt>{{ label }}</dt><dd>{% if value %}{{ value }}{% else %}<span class="muted">Not given</span>{% endif %}</dd></div>
+    {% endfor %}
+  </dl>
+  <form method="post" action="/admin/alumni/{{ person.id }}/delete" class="below" data-confirm="Delete the registration of {{ person.name }}? This cannot be undone."><input type="hidden" name="token" value="{{ token() }}"><button class="linkish danger">Delete this registration</button></form>
+</div>
+{% endblock %}

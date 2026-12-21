@@ -1,0 +1,5 @@
+# Private: admin password, session key and backups
+instance/
+__pycache__/
+*.tmp
+*.sql
