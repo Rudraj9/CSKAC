@@ -22,7 +22,7 @@
   </header>
   {% if signed_in %}
   <nav class="atabs" aria-label="Admin"><div class="wrap">
-    {% for url, name in [('/admin/notices','Notices'),('/admin/events','Events'),('/admin/photos','Photos'),('/admin/alumni','Alumni'),('/admin/account','Account')] %}
+    {% for url, name in [('/admin/notices','Notices'),('/admin/events','Events'),('/admin/materials','Study materials'),('/admin/photos','Photos'),('/admin/alumni','Alumni'),('/admin/account','Account')] %}
     <a href="{{ url }}"{% if request.path.startswith(url) %} aria-current="page"{% endif %}>{{ name }}</a>
     {% endfor %}
   </div></nav>

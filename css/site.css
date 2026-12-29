@@ -177,8 +177,11 @@ tfoot td, tfoot th { font-weight: 600; border-bottom: 0; }
 .filters button { min-height: 44px; padding: 8px 18px; border: 1px solid #8a8587; border-radius: 4px; background: #fff; color: var(--ink); font: 500 16px/1.3 var(--body); cursor: pointer; }
 .filters button:hover { border-color: var(--brick); color: var(--brick); }
 .filters button[aria-pressed=true] { background: var(--brick); border-color: var(--brick); color: #fff; }
-#gallery section { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 20px 32px; padding-block: 32px; border-top: 1px solid var(--line); }
-#gallery h2 { font-size: 26px; }
+#gallery section, #materials section { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 20px 32px; padding-block: 32px; border-top: 1px solid var(--line); }
+#gallery h2, #materials h2 { font-size: 26px; }
+#materials h3 { margin-bottom: 10px; }
+#materials ul + h3 { margin-top: 24px; }
+#materials li:last-child a { border-bottom: 0; }
 .photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; padding: 0; list-style: none; }
 .photos a { display: block; color: var(--ink); text-decoration: none; }
 .photos img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; background: var(--soft); }
@@ -221,13 +224,15 @@ footer li a:hover { text-decoration: underline; }
 .legal { border-top: 1px solid rgb(255 255 255 / .25); padding-block: 18px; font-size: 15px; }
 
 @media (max-width: 1000px) {
+  .nav a { padding-inline: 10px; }
+  .nav li:first-child a { margin-left: -10px; }
   .terms { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 20px; }
   .terms li:nth-child(4) { padding-left: 0; border-left: 0; }
   .people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .entries li { grid-template-columns: 110px minmax(0, 1fr) 200px; gap: 20px; }
 }
 @media (max-width: 860px) {
-  #gallery section { grid-template-columns: minmax(0, 1fr); }
+  #gallery section, #materials section { grid-template-columns: minmax(0, 1fr); }
   .js .menu-btn { display: block; }
   .js .nav:not(.open) { display: none; }
   .nav { position: static; }

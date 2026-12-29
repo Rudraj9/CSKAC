@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% block title %}Study materials{% endblock %}
+{% block body %}
+<h1>Study materials</h1>
+<div class="split">
+  <section class="card">
+    <h2>{{ "Edit study material" if editing else "Add study material" }}</h2>
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="token" value="{{ token() }}">
+      <div><label for="semester">Semester</label><select id="semester" name="semester" required><option value="">Choose</option>{% for s in semesters %}<option value="{{ s }}"{% if item.semester | string == s | string %} selected{% endif %}>{{ s or "All semesters" }}</option>{% endfor %}</select></div>
+      <div><label for="kind">Type</label><select id="kind" name="kind" required><option value="">Choose</option>{% for t in types %}<option{% if item.kind == t %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+      <div class="full"><label for="subject">Subject <i>(optional)</i></label><input id="subject" name="subject" value="{{ item.subject }}" maxlength="100" list="subjects" placeholder="For example, Database Systems"><datalist id="subjects">{% for s in subjects %}<option value="{{ s }}">{% endfor %}</datalist></div>
+      <div class="full"><label for="title">Title</label><input id="title" name="title" value="{{ item.title }}" maxlength="150" placeholder="For example, End-term question paper" required></div>
+      <div><label for="year">Year or session <i>(optional)</i></label><input id="year" name="year" value="{{ item.year }}" maxlength="20" placeholder="For example, 2025"></div>
+      <div class="full"><label for="file">PDF or picture</label>
+        {% if item.file %}<p class="small">Attached now: <a href="/{{ item.file }}" target="_blank">open file</a>. Choosing a new file replaces it.</p>{% endif %}
+        <input id="file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp">
+        {% if item.file %}<label class="check"><input type="checkbox" name="remove_file">Remove the attached file</label>{% endif %}
+      </div>
+      <div class="full"><label for="link">Or a web link</label><input id="link" name="link" type="url" value="{{ item.link }}" placeholder="https://" maxlength="500"><p class="small muted">For Word, PowerPoint and video files, for example on Google Drive or YouTube.</p></div>
+      <p class="full small muted">Anyone can open these files, so do not add marks lists or students’ personal details.</p>
+      <div class="full btns"><button class="btn" data-busy="Saving…">{{ "Save changes" if editing else "Publish" }}</button>{% if editing %}<a class="btn plain" href="/admin/materials">Cancel</a>{% endif %}</div>
+    </form>
+  </section>
+  <section>
+    <h2>On the website</h2>
+    {% for semester, items in groups.items() %}
+    <h3>{{ "Semester %s" | format(semester) if semester else "For all semesters" }}</h3>
+    <ul class="alist">
+      {% for m in items %}<li>
+        <div><b>{% if m.subject %}{{ m.subject }}: {% endif %}{{ m.title }}</b><span>{{ m.kind }}{% if m.year %}, {{ m.year }}{% endif %}{% if m.link %}, web link{% endif %}</span></div>
+        <div class="acts"><a href="/admin/materials/{{ m.id }}">Edit</a>
+        <form method="post" action="/admin/materials/{{ m.id }}/delete" data-confirm="Delete “{{ m.title }}” from the study materials?"><input type="hidden" name="token" value="{{ token() }}"><button class="linkish danger">Delete</button></form></div>
+      </li>{% endfor %}
+    </ul>
+    {% else %}<p class="muted">Nothing yet. A semester appears on the website once it has something in it.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

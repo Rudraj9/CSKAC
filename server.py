@@ -1,4 +1,4 @@
-"""Department website server with an admin area for notices, events, photos and alumni.
+"""Department website server with an admin area for notices, events, study materials, photos and alumni.
 
 Run on this computer:   python server.py            then open http://127.0.0.1:8000
 Forgot the password:    python server.py reset-password
@@ -82,7 +82,9 @@ app.config.update(
 
 def load():
     text = DATA.read_text(encoding="utf-8")
-    return json.loads(text[text.index("{"):text.rindex("}") + 1])
+    data = json.loads(text[text.index("{"):text.rindex("}") + 1])
+    data.setdefault("materials", [])  # files saved before this page existed do not have it
+    return data
 
 
 def save(data):
@@ -190,17 +192,19 @@ def store_photos(uploads, alt):
     return done
 
 
-def store_notice_file(upload):
+def store_file(upload, folder):
+    """Store a PDF in uploads/<folder>. A picture is stored with the other photos."""
     if upload.filename.lower().endswith(".pdf"):
         if upload.stream.read(5) != b"%PDF-":
             raise BadInput(f"“{upload.filename}” is not a valid PDF.")
         upload.stream.seek(0)
-        folder = UPLOADS / "notices"
-        folder.mkdir(parents=True, exist_ok=True)
-        stem = re.sub(r"[^a-z0-9]+", "-", Path(upload.filename).stem.lower()).strip("-")[:50] or "notice"
+        (UPLOADS / folder).mkdir(parents=True, exist_ok=True)
+        stem = re.sub(r"[^a-z0-9]+", "-", Path(upload.filename).stem.lower()).strip("-")[:50] or folder
         name = f"{stem}-{new_id()}.pdf"
-        upload.save(folder / name)
-        return f"uploads/notices/{name}"
+        upload.save(UPLOADS / folder / name)
+        return f"uploads/{folder}/{name}"
+    if not upload.mimetype.startswith("image/"):  # Word and PowerPoint files, for example
+        raise BadInput(f"“{upload.filename}” cannot be used here. Save it as a PDF, or enter a web link to it.")
     return store_photo(upload, "")["src"]
 
 
@@ -432,7 +436,7 @@ def notices(item_id=None):
                 if "remove_file" in request.form:
                     new["file"] = ""
                 if chosen("file"):
-                    new["file"] = store_notice_file(chosen("file")[0])
+                    new["file"] = store_file(chosen("file")[0], "notices")
                 if item:
                     data["notices"][data["notices"].index(item)] = new
                 else:
@@ -509,6 +513,86 @@ def delete_event(item_id):
         discard(item.get("photo"))
     flash("Event deleted.", "good")
     return redirect(url_for("events"))
+
+
+# ---------- Study materials ----------
+
+SEMESTERS = range(1, 9)  # semesters 7 and 8 are for four-year degrees
+MATERIAL_TYPES = ("Question papers", "Notes", "Lab manuals", "Timetables", "Other")
+KEPT_FIELDS = ("semester", "kind", "year")  # filled in again after saving, to add several files quickly
+
+
+def website_order(item):
+    """Semester, then type, then subject. Materials for all semesters (0) come last."""
+    kind = item["kind"]
+    place = MATERIAL_TYPES.index(kind) if kind in MATERIAL_TYPES else len(MATERIAL_TYPES)
+    return item["semester"] or 99, place, item["subject"].lower()
+
+
+def material_fields():
+    semester, kind = request.form.get("semester", ""), request.form.get("kind", "")
+    if semester not in [str(s) for s in (*SEMESTERS, 0)]:
+        raise BadInput("Choose a semester.")
+    if kind not in MATERIAL_TYPES:
+        raise BadInput("Choose a type.")
+    return {"semester": int(semester), "kind": kind, "title": text_field("title", "title", 150, True),
+            "subject": text_field("subject", "subject", 100), "year": text_field("year", "year or session", 20),
+            "link": link_field()}
+
+
+@app.route("/admin/materials", methods=["GET", "POST"])
+@app.route("/admin/materials/<item_id>", methods=["GET", "POST"])
+@admin_only
+def materials(item_id=None):
+    with lock:
+        data = load()
+        item = find(data["materials"], item_id) if item_id else None
+        values = item or {key: request.args.get(key, "") for key in KEPT_FIELDS}
+        if request.method == "POST":
+            values = {**(item or {}), **request.form.to_dict()}
+            try:
+                kept = item if item and "remove_file" not in request.form else {"file": "", "size": 0}
+                new = {"id": item_id or new_id(), **material_fields(),
+                       "date": item["date"] if item else date.today().isoformat(),
+                       "file": kept["file"], "size": kept["size"]}
+                upload = chosen("file")
+                if not (upload or new["file"] or new["link"]):
+                    raise BadInput("Choose a file or enter a web link.")
+                if (upload or new["file"]) and new["link"]:
+                    raise BadInput("Use a file or a web link, not both.")
+                if upload:
+                    new["file"] = store_file(upload[0], "materials")
+                    new["size"] = (ROOT / new["file"]).stat().st_size
+                items = [m for m in data["materials"] if m is not item] + [new]
+                items.sort(key=lambda m: (m["year"], m["date"]), reverse=True)  # newest first in each subject
+                items.sort(key=website_order)
+                data["materials"] = items
+                save(data)
+                if item and item["file"] != new["file"]:
+                    discard(item["file"])
+                flash("Study material saved. It is on the website now.", "good")
+                return redirect(url_for("materials", **({} if item else {key: new[key] for key in KEPT_FIELDS})))
+            except BadInput as problem:
+                flash(str(problem), "bad")
+    groups = {}
+    for m in data["materials"]:
+        groups.setdefault(m["semester"], []).append(m)
+    return render_template("materials.html", groups=groups, item=values, editing=item_id,
+                           semesters=(*SEMESTERS, 0), types=MATERIAL_TYPES,
+                           subjects=sorted({m["subject"] for m in data["materials"] if m["subject"]}))
+
+
+@app.post("/admin/materials/<item_id>/delete")
+@admin_only
+def delete_material(item_id):
+    with lock:
+        data = load()
+        item = find(data["materials"], item_id)
+        data["materials"].remove(item)
+        save(data)
+        discard(item["file"])
+    flash("Study material deleted.", "good")
+    return redirect(url_for("materials"))
 
 
 # ---------- Photos ----------
@@ -614,7 +698,7 @@ def change_photo(item_id, photo_id, action):
 @app.errorhandler(413)
 def too_large(_):
     return render_template("message.html", title="Those files are too large",
-                           text="Upload fewer photos at a time. The limit is 150 MB in one go."), 413
+                           text="Upload smaller files, or fewer at a time. The limit is 150 MB in one go."), 413
 
 
 # ---------- Alumni ----------

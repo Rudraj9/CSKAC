@@ -1,4 +1,4 @@
-/* Menu, notices, events, gallery and forms for the department website. No libraries needed. */
+/* Menu, notices, events, study materials, gallery and forms for the department website. No libraries needed. */
 (function () {
   'use strict';
 
@@ -18,8 +18,8 @@
     });
   }
 
-  // ---------- Notices, events and photos from data/content.js ----------
-  var site = window.SITE || { notices: [], events: [], sections: [], albums: [] };
+  // ---------- Notices, events, study materials and photos from data/content.js ----------
+  var site = window.SITE || { notices: [], events: [], materials: [], sections: [], albums: [] };
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
 
@@ -109,23 +109,22 @@
     });
   }
 
-  // Gallery: one section for each kind of event. Sections without photos stay hidden.
-  var gallery = document.getElementById('gallery');
-  if (gallery) {
+  // Puts sections ({id, name, body}) in box, with buttons to show one at a time. The choice is kept in the
+  // address, so a link can open one section. A section without an id has no button and always shows.
+  function showSections(box, label, sections) {
     var bar = el('div', { className: 'filters' });
     bar.setAttribute('role', 'group');
-    bar.setAttribute('aria-label', 'Show photos of');
-    gallery.append(bar);
-    var sections = site.sections.map(function (s) {
-      return { id: s.id, name: s.name, albums: newestFirst(site.albums.filter(function (a) { return a.section === s.id && a.photos.length; })) };
-    }).filter(function (s) { return s.albums.length; });
+    bar.setAttribute('aria-label', label);
+    box.append(bar);
+    var choices = sections.filter(function (s) { return s.id; });
+    bar.hidden = choices.length < 2;
 
     var choose = function (id) {
-      if (!sections.some(function (s) { return s.id === id; })) id = '';
+      if (!choices.some(function (s) { return s.id === id; })) id = '';
       bar.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.value === id)); });
-      gallery.querySelectorAll('section').forEach(function (s) { s.hidden = Boolean(id) && s.dataset.id !== id; });
+      box.querySelectorAll('section').forEach(function (s) { s.hidden = Boolean(id && s.dataset.id && s.dataset.id !== id); });
     };
-    [{ id: '', name: 'All' }].concat(sections).forEach(function (s) {
+    [{ id: '', name: 'All' }].concat(choices).forEach(function (s) {
       var b = el('button', { type: 'button', value: s.id }, s.name);
       b.addEventListener('click', function () {
         choose(s.id);
@@ -134,20 +133,62 @@
       bar.append(b);
     });
     sections.forEach(function (s) {
+      var part = el('section', null, el('h2', null, s.name), s.body);
+      part.dataset.id = s.id;
+      box.append(part);
+    });
+    choose(location.hash.slice(1));
+    window.addEventListener('hashchange', function () { choose(location.hash.slice(1)); });
+  }
+
+  // Gallery: one section for each kind of event. Sections without photos stay hidden.
+  var gallery = document.getElementById('gallery');
+  if (gallery) {
+    showSections(gallery, 'Show photos of', site.sections.map(function (s) {
       var list = el('ul', { className: 'photos' });
-      s.albums.forEach(function (a) {
+      newestFirst(site.albums.filter(function (a) { return a.section === s.id && a.photos.length; })).forEach(function (a) {
         var n = a.photos.length;
         var link = el('a', { href: a.photos[0].src }, picture(a.photos[0], true), el('b', null, a.title),
           el('span', null, [niceDate(a), n > 1 ? n + ' photos' : ''].filter(Boolean).join(', ')));
         link.addEventListener('click', function (e) { if (openAlbum(a)) e.preventDefault(); });
         list.append(el('li', null, link));
       });
-      var part = el('section', null, el('h2', null, s.name), list);
-      part.dataset.id = s.id;
-      gallery.append(part);
+      return { id: s.id, name: s.name, body: list };
+    }).filter(function (s) { return s.body.children.length; }));
+  }
+
+  // Study materials: one section for each semester. The server has already put them in order.
+  function groupBy(list, key) {
+    var groups = [];
+    list.forEach(function (item) {
+      var group = groups.filter(function (g) { return g.key === item[key]; })[0];
+      if (!group) groups.push(group = { key: item[key], items: [] });
+      group.items.push(item);
     });
-    choose(location.hash.slice(1));
-    window.addEventListener('hashchange', function () { choose(location.hash.slice(1)); });
+    return groups;
+  }
+  function fileNote(m) {
+    if (!m.file) return 'Opens ' + m.link.split('/')[2];
+    return (/\.pdf$/.test(m.file) ? 'PDF, ' : 'Picture, ') +
+      (m.size < 1e6 ? Math.ceil(m.size / 1e3) + ' KB' : (m.size / 1e6).toFixed(1) + ' MB');
+  }
+  var materials = document.getElementById('materials');
+  if (materials) {
+    var semesters = groupBy(site.materials || [], 'semester').map(function (s) {
+      var body = el('div');
+      groupBy(s.items, 'kind').forEach(function (k) {
+        var list = el('ul', { className: 'links' });
+        k.items.forEach(function (m) {
+          var name = (m.subject ? m.subject + ': ' : '') + m.title + (m.year ? ', ' + m.year : '');
+          list.append(el('li', null, el('a', { href: m.file || m.link, target: '_blank' }, name, el('span', null, fileNote(m)))));
+        });
+        body.append(el('h3', null, k.key), list);
+      });
+      return { id: s.key ? 'semester-' + s.key : '', name: s.key ? 'Semester ' + s.key : 'For all semesters', body: body };
+    });
+    if (semesters.length) showSections(materials, 'Show materials for', semesters);
+    else materials.append(el('p', null, 'No study materials have been added yet. You can open the ',
+      el('a', { href: 'model%20syllabus%20cs.pdf' }, 'syllabus (PDF)'), ' for now.'));
   }
 
   // Contact form: opens the visitor's own email app with the message filled in.

@@ -21,24 +21,25 @@ Forgot the password? Run `python server.py reset-password` and create the accoun
 | --- | --- |
 | Notices | Title, date, details, PDF or picture, web link. Important notices stay at the top. The latest three show on the home page. |
 | Events | The list on News & events. The newest also show on the home page. |
+| Study materials | Question papers, notes, lab manuals and timetables for each semester, as a PDF, a picture or a web link. |
 | Photos | Albums for each gallery section: Freshers, Farewell, Picnic, Seminars, Pujas and so on. New sections can be added. |
 | Alumni | Search registrations, download them for Excel, delete wrong entries. |
 | Account | Change the password. |
 
-A gallery section appears on the website once it has photos.
+A gallery section appears on the website once it has photos, and a semester once it has study materials.
 
 ## Where things are
 
 | Folder or file | Contents |
 | --- | --- |
 | `*.html`, `css/`, `js/` | The public pages. Edit faculty in `faculty.html` and courses in `academics.html`. |
-| `data/content.js` | Notices, events and albums, written by the admin area |
+| `data/content.js` | Notices, events, study materials and albums, written by the admin area |
 | `uploads/` | Photos and PDFs uploaded by the admin |
 | PostgreSQL database `KAC` | Alumni registrations, in the table `alumni` |
 | `server.py`, `database.py`, `admin/` | The server, the database code and the admin pages |
 | `instance/` | Private: password hash, session key, database login, the last 30 versions of `content.js`, deleted files. **Never upload this folder to GitHub.** Git already ignores it. |
 
-The header, menu and footer are repeated in every page, so change them in all eight.
+The header, menu and footer are repeated in every page, so change them in all nine.
 
 ## Put it online
 
