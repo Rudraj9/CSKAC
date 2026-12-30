@@ -11,7 +11,7 @@ python server.py
 ```
 
 Open http://127.0.0.1:8000. The first time, the window shows a link for creating the admin account.
-After that, sign in at http://127.0.0.1:8000/admin/ or use "Admin login" at the top of the site.
+After that, sign in at http://127.0.0.1:8000/admin/ or use "Admin login" at the top of the site (on a phone, in the menu).
 
 Forgot the password? Run `python server.py reset-password` and create the account again. Nothing else is lost.
 
@@ -33,6 +33,7 @@ A gallery section appears on the website once it has photos, and a semester once
 | Folder or file | Contents |
 | --- | --- |
 | `*.html`, `css/`, `js/` | The public pages. Edit faculty in `faculty.html` and courses in `academics.html`. |
+| `cs-syllabus-2025-28.pdf` | The current syllabus (NEP 2020). See "New syllabus" below. |
 | `data/content.js` | Notices, events, study materials and albums, written by the admin area |
 | `uploads/` | Photos and PDFs uploaded by the admin |
 | PostgreSQL database `KAC` | Alumni registrations, in the table `alumni` |
@@ -40,6 +41,13 @@ A gallery section appears on the website once it has photos, and a semester once
 | `instance/` | Private: password hash, session key, database login, the last 30 versions of `content.js`, deleted files. **Never upload this folder to GitHub.** Git already ignores it. |
 
 The header, menu and footer are repeated in every page, so change them in all nine.
+
+## New syllabus
+
+1. Put the new PDF in this folder, next to the pages.
+2. Replace the old PDF name with the new one in all nine pages and in `js/site.js` (search for `cs-syllabus-2025-28.pdf`).
+3. Update the course tables and credits in `academics.html`, and "What you will study" in `index.html`.
+4. Keep the old PDF for students who are still on that course, and link it lower in the list in `academics.html`.
 
 ## Put it online
 

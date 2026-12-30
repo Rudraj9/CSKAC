@@ -11,3 +11,6 @@ document.addEventListener('change', function (e) {
   var n = e.target.files.length;
   if (count) count.textContent = n ? n + (n === 1 ? ' photo chosen' : ' photos chosen') : '';
 });
+// On a phone the tabs are wider than the screen, so slide to the current one.
+var tab = document.querySelector('.atabs [aria-current]');
+if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - tab.parentNode.offsetLeft - (tab.parentNode.clientWidth - tab.offsetWidth) / 2;

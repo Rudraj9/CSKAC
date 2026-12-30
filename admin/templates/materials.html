@@ -8,7 +8,7 @@
       <input type="hidden" name="token" value="{{ token() }}">
       <div><label for="semester">Semester</label><select id="semester" name="semester" required><option value="">Choose</option>{% for s in semesters %}<option value="{{ s }}"{% if item.semester | string == s | string %} selected{% endif %}>{{ s or "All semesters" }}</option>{% endfor %}</select></div>
       <div><label for="kind">Type</label><select id="kind" name="kind" required><option value="">Choose</option>{% for t in types %}<option{% if item.kind == t %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
-      <div class="full"><label for="subject">Subject <i>(optional)</i></label><input id="subject" name="subject" value="{{ item.subject }}" maxlength="100" list="subjects" placeholder="For example, Database Systems"><datalist id="subjects">{% for s in subjects %}<option value="{{ s }}">{% endfor %}</datalist></div>
+      <div class="full"><label for="subject">Subject <i>(optional)</i></label><input id="subject" name="subject" value="{{ item.subject }}" maxlength="100" list="subjects" placeholder="For example, Data Structures"><datalist id="subjects">{% for s in subjects %}<option value="{{ s }}">{% endfor %}</datalist></div>
       <div class="full"><label for="title">Title</label><input id="title" name="title" value="{{ item.title }}" maxlength="150" placeholder="For example, End-term question paper" required></div>
       <div><label for="year">Year or session <i>(optional)</i></label><input id="year" name="year" value="{{ item.year }}" maxlength="20" placeholder="For example, 2025"></div>
       <div class="full"><label for="file">PDF or picture</label>

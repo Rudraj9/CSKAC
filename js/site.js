@@ -9,13 +9,31 @@
       '&body=' + encodeURIComponent(body);
   }
 
-  // Mobile menu
+  // Phone menu: opens below the header. A link, the dark area or Escape closes it.
   var menuBtn = document.querySelector('.menu-btn');
   var nav = document.querySelector('.nav');
   if (menuBtn && nav) {
-    menuBtn.addEventListener('click', function () {
-      menuBtn.setAttribute('aria-expanded', String(nav.classList.toggle('open')));
+    var page = document.documentElement;
+    var showMenu = function (open) {
+      page.style.setProperty('--bar', document.querySelector('.mast').offsetHeight + 'px');
+      page.classList.toggle('menu-open', open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+    };
+    menuBtn.addEventListener('click', function () { showMenu(!page.classList.contains('menu-open')); });
+    nav.addEventListener('click', function (e) { if (e.target === nav || e.target.closest('a')) showMenu(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !page.classList.contains('menu-open')) return;
+      showMenu(false);
+      menuBtn.focus();
     });
+  }
+
+  // On a phone, the semester list starts with only the first semester open.
+  var semesterCards = document.querySelectorAll('.sem');
+  if (semesterCards.length && window.matchMedia('(max-width: 560px)').matches) {
+    semesterCards.forEach(function (card, i) { card.open = !i; });
+    var linked = document.getElementById(location.hash.slice(1));
+    if (linked) linked.scrollIntoView({ behavior: 'instant' });   // the page is shorter now
   }
 
   // ---------- Notices, events, study materials and photos from data/content.js ----------
@@ -81,7 +99,7 @@
   var allEvents = document.getElementById('all-events');
   if (allEvents) {
     events.forEach(function (e) {
-      allEvents.append(el('li', null, el('div', null, when(e)),
+      allEvents.append(el('li', { className: e.photo ? 'with-photo' : '' }, el('div', null, when(e)),
         el('div', null, el('h3', null, e.title), paragraphs(e.text)), e.photo ? picture(e.photo, true) : null));
     });
   }
@@ -96,7 +114,7 @@
       current = (i + n) % n;
       viewer.querySelector('img').src = album.photos[current].src;
       viewer.querySelector('img').alt = album.photos[current].alt || '';
-      viewer.querySelector('p').textContent = album.title + (n > 1 ? ' (' + (current + 1) + ' of ' + n + ')' : '');
+      viewer.querySelector('p').textContent = album.title + (n > 1 ? ' (' + (current + 1) + '\u00a0of\u00a0' + n + ')' : '');
       viewer.querySelector('[data-prev]').hidden = viewer.querySelector('[data-next]').hidden = n < 2;
     };
     openAlbum = function (a) { album = a; show(0); viewer.showModal(); return true; };
@@ -106,6 +124,14 @@
     viewer.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') show(current - 1);
       if (e.key === 'ArrowRight') show(current + 1);
+    });
+    var touch = null;   // where one finger went down; two fingers are zooming
+    viewer.addEventListener('touchstart', function (e) { touch = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+    viewer.addEventListener('touchend', function (e) {
+      if (!touch || window.visualViewport && window.visualViewport.scale > 1.05) return;
+      var x = e.changedTouches[0].clientX - touch.clientX, y = e.changedTouches[0].clientY - touch.clientY;
+      touch = null;
+      if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y)) show(current + (x < 0 ? 1 : -1));
     });
   }
 
@@ -121,7 +147,10 @@
 
     var choose = function (id) {
       if (!choices.some(function (s) { return s.id === id; })) id = '';
-      bar.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.value === id)); });
+      bar.querySelectorAll('button').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.value === id));
+        if (b.value === id) bar.scrollLeft = b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2;   // one long row on phones
+      });
       box.querySelectorAll('section').forEach(function (s) { s.hidden = Boolean(id && s.dataset.id && s.dataset.id !== id); });
     };
     [{ id: '', name: 'All' }].concat(choices).forEach(function (s) {
@@ -188,7 +217,7 @@
     });
     if (semesters.length) showSections(materials, 'Show materials for', semesters);
     else materials.append(el('p', null, 'No study materials have been added yet. You can open the ',
-      el('a', { href: 'model%20syllabus%20cs.pdf' }, 'syllabus (PDF)'), ' for now.'));
+      el('a', { href: 'cs-syllabus-2025-28.pdf' }, 'syllabus (PDF)'), ' for now.'));
   }
 
   // Contact form: opens the visitor's own email app with the message filled in.
