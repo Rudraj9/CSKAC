@@ -2,7 +2,7 @@
 
 Run on this computer:   python server.py            then open http://127.0.0.1:8000
 Forgot the password:    python server.py reset-password
-Host it online:         point the web host's WSGI setting at  server:app
+Host it online:         point the web host's WSGI setting at  wsgi.py
 
 The public pages are plain files. The admin area only changes data/content.js and uploads/.
 Alumni registrations are stored in PostgreSQL (see database.py and setup_database.py).
@@ -18,9 +18,15 @@ import shutil
 import sys
 import threading
 import time
+from contextlib import contextmanager
 from datetime import date, timedelta
 from functools import wraps
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:  # Windows does not have it
+    fcntl = None
 
 import psycopg
 from flask import (Flask, Response, abort, flash, jsonify, redirect, render_template,
@@ -41,11 +47,23 @@ LOCAL = __name__ == "__main__"
 PUBLIC_FOLDERS = {"css", "js", "images", "fonts", "data", "uploads"}
 PUBLIC_TYPES = {".html", ".css", ".js", ".pdf", ".png", ".jpg", ".jpeg", ".gif", ".svg",
                 ".webp", ".ico", ".woff", ".woff2", ".ttf", ".eot", ".txt", ".xml"}
-MAX_PIXELS = 80_000_000
+MAX_PIXELS, MAX_PIXELS_JPEG = 10_000_000, 80_000_000  # a large JPEG can be opened at a reduced size
 PHOTO_WIDTH, THUMB_WIDTH = 1600, 720
 
 app = Flask(__name__, static_folder=None, template_folder="admin/templates")
-lock = threading.RLock()
+thread_lock = threading.RLock()
+
+
+@contextmanager
+def lock():
+    """Hold this while changing the site, so that two saves at the same moment are both kept."""
+    with thread_lock:
+        if fcntl and request.method == "POST":  # a web host may run several copies of this program
+            with open(PRIVATE / "save.lock", "w") as file:
+                fcntl.flock(file, fcntl.LOCK_EX)  # released when the file closes
+                yield
+        else:
+            yield
 
 
 # ---------- Private files ----------
@@ -152,14 +170,21 @@ def chosen(name):
 
 
 def store_photo(upload, alt):
-    """Check it is a real picture, turn it upright, shrink it and drop hidden data such as GPS."""
+    """Check it is a real picture, shrink it, turn it upright and drop hidden data such as GPS."""
     problem = f"“{upload.filename}” is not a picture this site can use. Use JPG, PNG or WebP."
     try:
         with Image.open(upload.stream, formats=("JPEG", "PNG", "WEBP", "GIF")) as im:
-            if im.width * im.height > MAX_PIXELS:
-                raise BadInput(f"“{upload.filename}” is too large.")
+            if im.width * im.height > (MAX_PIXELS_JPEG if im.format in ("JPEG", "MPO") else MAX_PIXELS):  # some phones make MPO
+                raise BadInput(f"“{upload.filename}” is too large. Save it as a smaller JPG.")
+            # Shrink it before anything else. A web host may give the whole site only 256 MB of memory.
+            shrink = max(im.size) / (PHOTO_WIDTH * 1.5)
+            if shrink > 1:
+                im.draft(None, [max(1, int(side / shrink)) for side in im.size])
+            if im.mode in ("1", "P"):
+                im = im.convert("RGBA")
+            im.thumbnail((PHOTO_WIDTH, PHOTO_WIDTH), Image.Resampling.LANCZOS)
             im = ImageOps.exif_transpose(im)
-            if im.mode in ("RGBA", "LA", "P"):
+            if im.mode in ("RGBA", "LA"):
                 im = im.convert("RGBA")
                 flat = Image.new("RGB", im.size, "white")
                 flat.paste(im, mask=im.getchannel("A"))
@@ -170,7 +195,6 @@ def store_photo(upload, alt):
     folder = UPLOADS / "photos"
     folder.mkdir(parents=True, exist_ok=True)
     photo_id = new_id()
-    im.thumbnail((PHOTO_WIDTH, PHOTO_WIDTH), Image.Resampling.LANCZOS)
     im.save(folder / f"{photo_id}.jpg", quality=84, optimize=True, progressive=True)
     size = im.size
     im.thumbnail((THUMB_WIDTH, THUMB_WIDTH), Image.Resampling.LANCZOS)
@@ -420,7 +444,7 @@ def newest_first(items):
 @app.route("/admin/notices/<item_id>", methods=["GET", "POST"])
 @admin_only
 def notices(item_id=None):
-    with lock:
+    with lock():
         data = load()
         item = find(data["notices"], item_id) if item_id else None
         values = item or {"date": date.today().isoformat()}
@@ -454,7 +478,7 @@ def notices(item_id=None):
 @app.post("/admin/notices/<item_id>/delete")
 @admin_only
 def delete_notice(item_id):
-    with lock:
+    with lock():
         data = load()
         item = find(data["notices"], item_id)
         data["notices"].remove(item)
@@ -470,7 +494,7 @@ def delete_notice(item_id):
 @app.route("/admin/events/<item_id>", methods=["GET", "POST"])
 @admin_only
 def events(item_id=None):
-    with lock:
+    with lock():
         data = load()
         item = find(data["events"], item_id) if item_id else None
         values = item or {"date": date.today().isoformat()}
@@ -505,7 +529,7 @@ def events(item_id=None):
 @app.post("/admin/events/<item_id>/delete")
 @admin_only
 def delete_event(item_id):
-    with lock:
+    with lock():
         data = load()
         item = find(data["events"], item_id)
         data["events"].remove(item)
@@ -544,7 +568,7 @@ def material_fields():
 @app.route("/admin/materials/<item_id>", methods=["GET", "POST"])
 @admin_only
 def materials(item_id=None):
-    with lock:
+    with lock():
         data = load()
         item = find(data["materials"], item_id) if item_id else None
         values = item or {key: request.args.get(key, "") for key in KEPT_FIELDS}
@@ -585,7 +609,7 @@ def materials(item_id=None):
 @app.post("/admin/materials/<item_id>/delete")
 @admin_only
 def delete_material(item_id):
-    with lock:
+    with lock():
         data = load()
         item = find(data["materials"], item_id)
         data["materials"].remove(item)
@@ -616,7 +640,7 @@ def album_fields(data):
 @app.route("/admin/photos", methods=["GET", "POST"])
 @admin_only
 def photos():
-    with lock:
+    with lock():
         data = load()
         values = {}
         if request.method == "POST":
@@ -640,7 +664,7 @@ def photos():
 @app.route("/admin/photos/<item_id>", methods=["GET", "POST"])
 @admin_only
 def album(item_id):
-    with lock:
+    with lock():
         data = load()
         item = find(data["albums"], item_id)
         values = item
@@ -663,7 +687,7 @@ def album(item_id):
 @app.post("/admin/photos/<item_id>/delete")
 @admin_only
 def delete_album(item_id):
-    with lock:
+    with lock():
         data = load()
         item = find(data["albums"], item_id)
         data["albums"].remove(item)
@@ -676,7 +700,7 @@ def delete_album(item_id):
 @app.post("/admin/photos/<item_id>/<photo_id>/<action>")
 @admin_only
 def change_photo(item_id, photo_id, action):
-    with lock:
+    with lock():
         data = load()
         photo_list = find(data["albums"], item_id)["photos"]
         photo = find(photo_list, photo_id)

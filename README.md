@@ -36,14 +36,15 @@ A gallery section appears on the website once it has photos, and a semester once
 | `data/content.js` | Notices, events, study materials and albums, written by the admin area |
 | `uploads/` | Photos and PDFs uploaded by the admin |
 | PostgreSQL database `KAC` | Alumni registrations, in the table `alumni` |
-| `server.py`, `database.py`, `admin/` | The server, the database code and the admin pages |
+| `server.py`, `wsgi.py`, `database.py`, `admin/` | The server, its start file for web hosts, the database code and the admin pages |
 | `instance/` | Private: password hash, session key, database login, the last 30 versions of `content.js`, deleted files. **Never upload this folder to GitHub.** Git already ignores it. |
 
 The header, menu and footer are repeated in every page, so change them in all nine.
 
 ## Put it online
 
-- **With the admin area online:** use a host that runs Python (Flask) and has permanent storage. Point its WSGI setting at `server:app` and turn on HTTPS, which the login needs. Create a PostgreSQL database there and put its address in the `DATABASE_URL` environment variable; the table is created automatically. The setup code is in `instance/setup-code.txt`; open `/admin/setup?code=` followed by that code.
+- **With the admin area online:** use a host that runs Python (Flask) and has permanent storage. Point its WSGI setting at `wsgi.py` and turn on HTTPS, which the login needs. Create a PostgreSQL database there and put its address in `instance/database.txt` or in the `DATABASE_URL` environment variable; the table is created automatically. The setup code is in `instance/setup-code.txt`; open `/admin/setup?code=` followed by that code.
+  From then on, add notices, events, study materials and photos only in the online admin area. For changes to the pages, push them to GitHub, run `git pull` on the host and restart the site there.
 - **Without it:** any plain web host works, including GitHub Pages. Update the site on the office computer with `python server.py`, then upload the changed `data/` and `uploads/` folders. Alumni registration then works only by email.
 
 ## Alumni database
