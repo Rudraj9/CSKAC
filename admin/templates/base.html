@@ -6,11 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="/images/fav.png">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&amp;family=Hind:wght@400;500;600&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&amp;family=Anek+Odia:wght@600&amp;family=Hind:wght@400;500;600&amp;display=swap">
   <link rel="stylesheet" href="/css/site.css">
   <link rel="stylesheet" href="/css/admin.css">
 </head>
 <body class="admin">
+  {% block page %}
   <header class="abar">
     <div class="wrap">
       <a class="abrand" href="/admin/"><img src="/images/logo.png" width="172" height="172" alt=""><b>Website admin</b></a>
@@ -22,7 +23,7 @@
   </header>
   {% if signed_in %}
   <nav class="atabs" aria-label="Admin"><div class="wrap">
-    {% for url, name in [('/admin/notices','Notices'),('/admin/events','Events'),('/admin/materials','Study materials'),('/admin/photos','Photos'),('/admin/alumni','Alumni'),('/admin/account','Account')] %}
+    {% for url, name in [('/admin/notices','Notices'),('/admin/events','Events'),('/admin/materials','Study materials'),('/admin/photos','Photos'),('/admin/faculty','Faculty'),('/admin/alumni','Alumni'),('/admin/account','Account')] %}
     <a href="{{ url }}"{% if request.path.startswith(url) %} aria-current="page"{% endif %}>{{ name }}</a>
     {% endfor %}
   </div></nav>
@@ -31,6 +32,7 @@
     {% for kind, text in get_flashed_messages(with_categories=true) %}<p class="msg {{ kind }}" role="status">{{ text }}</p>{% endfor %}
     {% block body %}{% endblock %}
   </main>
+  {% endblock %}
   <script src="/js/admin.js"></script>
 </body>
 </html>

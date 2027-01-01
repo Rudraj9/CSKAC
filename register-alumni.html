@@ -7,6 +7,14 @@
   <meta name="description" content="Alumni registration for former students of the Department of Computer Science and IT.">
   <meta property="og:title" content="Alumni | Department of Computer Science &amp; IT, Kendrapara Autonomous College">
   <meta property="og:description" content="Alumni registration for former students of the Department of Computer Science and IT.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cskac.in/register-alumni.html">
+  <meta property="og:image" content="https://cskac.in/images/web/share.jpg">
+  <meta property="og:image:width" content="960">
+  <meta property="og:image:height" content="504">
+  <meta property="og:image:alt" content="The red department building with its blue signboard">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://cskac.in/register-alumni.html">
   <meta name="theme-color" content="#a3252d">
   <link rel="icon" type="image/png" href="images/fav.png">
   <link rel="apple-touch-icon" href="images/logo.png">
@@ -14,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&amp;family=Anek+Odia:wght@600&amp;family=Hind:wght@400;500;600&amp;display=swap">
   <link rel="stylesheet" href="css/site.css">
-  <script>document.documentElement.className = 'js';</script>
+  <script>document.documentElement.className = document.cookie.includes('kac_server=1') ? 'js server' : 'js';</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -24,7 +32,7 @@
     <div class="wrap">
       <ul>
         <li><a href="https://kac.edu.in/">College website</a></li>
-        <li><a href="admin/index.html">Admin login</a></li>
+        <li class="staff"><a href="admin/index.html">Admin login</a></li>
       </ul>
       <ul>
         <li><a href="tel:+916727220215">06727-220215</a></li>
@@ -54,7 +62,7 @@
         <li><a href="register-alumni.html" aria-current="page">Alumni</a></li>
         <li><a href="contact.html">Contact</a></li>
         <li class="more"><a href="https://kac.edu.in/">College website</a></li>
-        <li class="more"><a href="admin/index.html">Admin login</a></li>
+        <li class="more staff"><a href="admin/index.html">Admin login</a></li>
         <li class="more"><a href="tel:+916727220215">Call us</a></li>
       </ul>
     </div>
@@ -95,7 +103,7 @@
             </fieldset>
             <div class="full"><label for="company">Company or organisation <i>(optional)</i></label><input id="company" name="company" autocomplete="organization"></div>
             <div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-            <p class="full small muted">Your details are stored by the department and are not shown on this website.</p>
+            <p class="full small muted" id="alumni-note">Your details are stored by the department and are not shown on this website.</p>
             <div class="full"><button class="btn" type="submit">Submit registration</button></div>
             <p id="alumni-msg" class="full msg" role="status" tabindex="-1" hidden></p>
           </form>
@@ -154,7 +162,7 @@
     </div>
     <div class="legal">
       <div class="wrap">
-        <p>© 2026 Department of Computer Science &amp; IT, Kendrapara Autonomous College</p>
+        <p>© <span class="year">2026</span> Department of Computer Science &amp; IT, Kendrapara Autonomous College</p>
         <p class="credit"><span>Website built by <b>Rudra</b></span> <a class="instagram" href="https://www.instagram.com/rudra.bagpacker/" aria-label="rudra.bagpacker on Instagram">rudra.bagpacker</a> <a class="linkedin" href="https://www.linkedin.com/in/rudra-narayan-jena/" aria-label="Rudra on LinkedIn">LinkedIn</a></p>
       </div>
     </div>

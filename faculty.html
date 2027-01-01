@@ -7,6 +7,14 @@
   <meta name="description" content="Faculty members of the department with qualifications and contact details.">
   <meta property="og:title" content="Faculty | Department of Computer Science &amp; IT, Kendrapara Autonomous College">
   <meta property="og:description" content="Faculty members of the department with qualifications and contact details.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cskac.in/faculty.html">
+  <meta property="og:image" content="https://cskac.in/images/web/share.jpg">
+  <meta property="og:image:width" content="960">
+  <meta property="og:image:height" content="504">
+  <meta property="og:image:alt" content="The red department building with its blue signboard">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://cskac.in/faculty.html">
   <meta name="theme-color" content="#a3252d">
   <link rel="icon" type="image/png" href="images/fav.png">
   <link rel="apple-touch-icon" href="images/logo.png">
@@ -14,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&amp;family=Anek+Odia:wght@600&amp;family=Hind:wght@400;500;600&amp;display=swap">
   <link rel="stylesheet" href="css/site.css">
-  <script>document.documentElement.className = 'js';</script>
+  <script>document.documentElement.className = document.cookie.includes('kac_server=1') ? 'js server' : 'js';</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -24,7 +32,7 @@
     <div class="wrap">
       <ul>
         <li><a href="https://kac.edu.in/">College website</a></li>
-        <li><a href="admin/index.html">Admin login</a></li>
+        <li class="staff"><a href="admin/index.html">Admin login</a></li>
       </ul>
       <ul>
         <li><a href="tel:+916727220215">06727-220215</a></li>
@@ -54,7 +62,7 @@
         <li><a href="register-alumni.html">Alumni</a></li>
         <li><a href="contact.html">Contact</a></li>
         <li class="more"><a href="https://kac.edu.in/">College website</a></li>
-        <li class="more"><a href="admin/index.html">Admin login</a></li>
+        <li class="more staff"><a href="admin/index.html">Admin login</a></li>
         <li class="more"><a href="tel:+916727220215">Call us</a></li>
       </ul>
     </div>
@@ -68,56 +76,22 @@
         <p>The people who teach and guide our students.</p>
       </div>
     </div>
-    <section class="band">
+    <!-- Names, designations and photos come from data/content.js, which the admin area updates. Empty sections are hidden. -->
+    <noscript><section class="band"><div class="wrap"><p>Turn on JavaScript to see the faculty members.</p></div></section></noscript>
+    <section class="band" hidden>
       <div class="wrap">
-        <div class="head-of who">
-          <img src="images/web/ananda-nayak.jpg" width="539" height="713" alt="Portrait of Dr. Ananda Chandra Nayak" class="portrait">
-          <div>
-            <h2>Dr. Ananda Chandra Nayak</h2>
-            <p class="lead">Head of Department</p>
-            <p class="muted">M.Sc., Ph.D. (IIT Guwahati)</p>
-            <div class="contact-lines"><p><a href="mailto:nayakanand89@gmail.com">nayakanand89<wbr>@gmail.com</a></p><p><a href="tel:+919439530098">9439530098</a></p></div>
-            <p style="margin-top:18px"><a class="go" href="https://sites.google.com/view/acnayak">Personal website</a></p>
-            <p><a class="go" href="about.html#hod-message">Read the HOD’s message</a></p>
-          </div>
-        </div>
+        <div data-faculty="head"></div>
       </div>
     </section>
-    <section class="band soft">
+    <section class="band soft" hidden>
       <div class="wrap">
-        <h2 style="margin-bottom:28px">Lecturers</h2>
-        <ul class="people">
-          <li>
-            <img src="images/web/saumyarani-maharana.jpg" width="502" height="620" alt="Portrait of Mrs. Saumyarani Maharana" loading="lazy" class="portrait">
-            <h3>Mrs. Saumyarani Maharana</h3>
-            <p>Lecturer</p>
-            <p class="muted">MCA (Utkal University, Vani Vihar)</p>
-            <div class="contact-lines"><p><a href="mailto:sanguinesoumya@gmail.com">sanguinesoumya<wbr>@gmail.com</a></p><p><a href="tel:+917504328244">7504328244</a></p></div>
-          </li>
-          <li>
-            <img src="images/web/sanjaya-swain.jpg" width="380" height="380" alt="Portrait of Mr. Sanjaya Kumar Swain" loading="lazy" class="portrait">
-            <h3>Mr. Sanjaya Kumar Swain</h3>
-            <p>Lecturer in Computer Science</p>
-            <p class="muted">MCA (BPUT, Rourkela)</p>
-            <div class="contact-lines"><p><a href="mailto:saniayakumarswain@gmail.com">saniayakumarswain<wbr>@gmail.com</a></p><p><a href="tel:+917064078792">7064078792</a></p></div>
-          </li>
-          <li>
-            <img src="images/web/subrat-patra.jpg" width="560" height="595" alt="Portrait of Mr. Subrat Kumar Patra" loading="lazy" class="portrait">
-            <h3>Mr. Subrat Kumar Patra</h3>
-            <p>Lecturer in Computer Science</p>
-            <p class="muted">MCA (BPUT, Rourkela)</p>
-            <div class="contact-lines"><p><a href="mailto:patra.subratkumar@gmail.com">patra.subratkumar<wbr>@gmail.com</a></p><p><a href="tel:+919437255685">9437255685</a></p></div>
-          </li>
-          <li>
-            <img src="images/web/jyoti-kar.jpg" width="560" height="598" alt="Portrait of Mr. Jyoti Prakash Kar" loading="lazy" class="portrait">
-            <h3>Mr. Jyoti Prakash Kar</h3>
-            <p>Lecturer in Information Technology</p>
-            <p class="muted">MCA (Utkal University, Bhubaneswar)</p>
-            <div class="contact-lines"><p><a href="mailto:narayank.ba@gmail.com">narayank.ba<wbr>@gmail.com</a></p><p><a href="tel:+919938316798">9938316798</a></p></div>
-          </li>
-        </ul>
-        <h2 style="margin:56px 0 12px">Laboratory staff</h2>
-        <p><b>Mr. Ranjit Kumar Parida</b>, MCA<br>Demonstrator</p>
+        <div data-faculty="lecturer"><h2>Lecturers</h2></div>
+        <div data-faculty="lab"><h2>Laboratory staff</h2></div>
+      </div>
+    </section>
+    <section class="band" hidden>
+      <div class="wrap">
+        <div data-faculty="past"><h2>Past faculty</h2></div>
       </div>
     </section>
   </main>
@@ -155,11 +129,12 @@
     </div>
     <div class="legal">
       <div class="wrap">
-        <p>© 2026 Department of Computer Science &amp; IT, Kendrapara Autonomous College</p>
+        <p>© <span class="year">2026</span> Department of Computer Science &amp; IT, Kendrapara Autonomous College</p>
         <p class="credit"><span>Website built by <b>Rudra</b></span> <a class="instagram" href="https://www.instagram.com/rudra.bagpacker/" aria-label="rudra.bagpacker on Instagram">rudra.bagpacker</a> <a class="linkedin" href="https://www.linkedin.com/in/rudra-narayan-jena/" aria-label="Rudra on LinkedIn">LinkedIn</a></p>
       </div>
     </div>
   </footer>
+  <script src="data/content.js"></script>
   <script src="js/site.js"></script>
 </body>
 </html>

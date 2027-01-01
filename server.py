@@ -1,4 +1,4 @@
-"""Department website server with an admin area for notices, events, study materials, photos and alumni.
+"""Department website server with an admin area for notices, events, study materials, photos, faculty and alumni.
 
 Run on this computer:   python server.py            then open http://127.0.0.1:8000
 Forgot the password:    python server.py reset-password
@@ -101,7 +101,8 @@ app.config.update(
 def load():
     text = DATA.read_text(encoding="utf-8")
     data = json.loads(text[text.index("{"):text.rindex("}") + 1])
-    data.setdefault("materials", [])  # files saved before this page existed do not have it
+    data.setdefault("materials", [])  # files saved before these pages existed do not have them
+    data.setdefault("faculty", [])
     return data
 
 
@@ -259,7 +260,7 @@ def move_to_bin(source):
 
 
 def tidy_uploads():
-    """At start-up, remove uploads that no notice, event or album uses any more."""
+    """At start-up, remove uploads that nothing on the website uses any more."""
     used = DATA.read_text(encoding="utf-8")
     for path in UPLOADS.rglob("*"):
         if path.is_file() and path.name not in used and "-small." not in path.name and time.time() - path.stat().st_mtime > 3600:
@@ -725,6 +726,92 @@ def too_large(_):
                            text="Upload smaller files, or fewer at a time. The limit is 150 MB in one go."), 413
 
 
+# ---------- Faculty ----------
+
+FACULTY_GROUPS = {"head": "Head of Department", "lecturer": "Lecturers", "lab": "Laboratory staff", "past": "Past faculty"}
+
+
+def faculty_fields():
+    group = request.form.get("group", "")
+    if group not in FACULTY_GROUPS:
+        raise BadInput("Choose a section.")
+    person = {"group": group, "name": text_field("name", "name", 100, True),
+              "role": text_field("role", "designation", 100, True),
+              "qualification": text_field("qualification", "qualification", 150),
+              "email": text_field("email", "email", 200), "phone": text_field("phone", "mobile number", 20),
+              "link": link_field()}
+    if person["email"] and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s.]+", person["email"]):
+        raise BadInput("Check the email address.")
+    if person["phone"] and not (re.fullmatch(r"[0-9+ ()-]+", person["phone"]) and
+                                re.fullmatch(r"(91|0)?[0-9]{10}", re.sub(r"[^0-9]", "", person["phone"]))):
+        raise BadInput("Check the mobile number. It should have 10 digits.")
+    if group == "past":  # anyone can read content.js, so these are not kept there
+        person["email"] = person["phone"] = ""
+    return person
+
+
+@app.route("/admin/faculty", methods=["GET", "POST"])
+@app.route("/admin/faculty/<item_id>", methods=["GET", "POST"])
+@admin_only
+def faculty(item_id=None):
+    with lock():
+        data = load()
+        item = find(data["faculty"], item_id) if item_id else None
+        values = item or {"group": "lecturer"}
+        if request.method == "POST":
+            values = {**values, **request.form.to_dict(), "photo": item["photo"] if item else None}
+            try:
+                new = {"id": item_id or new_id(), **faculty_fields(), "photo": values["photo"]}
+                if "remove_photo" in request.form:
+                    new["photo"] = None
+                if chosen("photo"):
+                    new["photo"] = store_photo(chosen("photo")[0], "")
+                if new["photo"]:
+                    new["photo"] = {**new["photo"], "alt": f"Portrait of {new['name']}"}
+                if item and item["group"] == new["group"]:
+                    data["faculty"][data["faculty"].index(item)] = new
+                else:  # new people, and people who change section, go to the end of the section
+                    data["faculty"] = [p for p in data["faculty"] if p is not item] + [new]
+                save(data)
+                if item and item["photo"] and (not new["photo"] or new["photo"]["id"] != item["photo"]["id"]):
+                    discard(item["photo"])
+                flash(f"{new['name']} is saved under {FACULTY_GROUPS[new['group']]}. It is on the website now.", "good")
+                return redirect(url_for("faculty"))
+            except BadInput as problem:
+                flash(str(problem), "bad")
+    groups = [(name, [p for p in data["faculty"] if p["group"] == key]) for key, name in FACULTY_GROUPS.items()]
+    return render_template("faculty.html", groups=groups, sections=FACULTY_GROUPS, item=values, editing=item_id)
+
+
+@app.post("/admin/faculty/<item_id>/up")
+@admin_only
+def move_faculty_up(item_id):
+    with lock():
+        data = load()
+        people = data["faculty"]
+        item = find(people, item_id)
+        place = people.index(item)
+        above = [i for i, p in enumerate(people[:place]) if p["group"] == item["group"]]
+        if above:
+            people[place], people[above[-1]] = people[above[-1]], item
+            save(data)
+            flash("Order changed.", "good")
+    return redirect(url_for("faculty"))
+
+
+@app.post("/admin/faculty/<item_id>/delete")
+@admin_only
+def delete_faculty(item_id):
+    with lock():
+        data = load()
+        item = find(data["faculty"], item_id)
+        data["faculty"].remove(item)
+        save(data)
+        discard(item["photo"])
+    flash(f"{item['name']} has been removed from the website.", "good")
+    return redirect(url_for("faculty"))
+
+
 # ---------- Alumni ----------
 
 STATUSES = ("Employed", "Higher studies", "Self-employed", "Other")
@@ -876,7 +963,16 @@ def public(name="index.html"):
     response = send_from_directory(ROOT, name)
     if Path(name).suffix in (".html", ".js", ".css"):
         response.headers["Cache-Control"] = "no-cache"  # visitors always see the latest notices
+    if Path(name).suffix == ".html":
+        response.set_cookie("kac_server", "1", samesite="Lax")  # the pages show the admin link and save registrations
     return response
+
+
+@app.errorhandler(404)
+def missing(problem):
+    if request.path.startswith(("/admin", "/api/")):
+        return problem
+    return (ROOT / "404.html").read_text(encoding="utf-8"), 404
 
 
 tidy_uploads()

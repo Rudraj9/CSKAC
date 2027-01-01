@@ -85,6 +85,7 @@ a:hover { color: var(--brick); }
 .nav a[aria-current] { border-color: var(--lamp); }
 .nav a:focus-visible { outline-offset: -4px; box-shadow: none; }
 .nav .more { display: none; }
+.js:not(.server) .staff { display: none; }   /* the admin login needs server.py */
 
 /* Home */
 .hero { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); min-height: min(560px, 68vh); background: var(--brick-dark); color: #fff; }
@@ -177,6 +178,14 @@ th:first-child, td:first-child { width: 88px; }
 .portrait { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 15%; border-radius: 4px; background: var(--soft); }
 .people { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 28px; padding: 0; list-style: none; }
 .people h3, .who h3 { margin-top: 14px; }
+.people.plain h3 { margin-top: 0; }
+.people, .who { overflow-wrap: anywhere; }
+.initials { display: grid; place-items: center; background: #fff; border: 1px solid var(--line); color: var(--muted); font: 600 40px/1 var(--head); }
+[data-faculty] > h2 { margin-bottom: 28px; }
+[data-faculty="lab"] > h2 { margin-bottom: 12px; }
+[data-faculty]:not([hidden]) + [data-faculty] { margin-top: 56px; }
+.who + .who { margin-top: 40px; }
+.more-links { margin-top: 18px; }
 .people p, .contact-lines p { font-size: 16px; line-height: 1.5; }
 .contact-lines { margin-top: 8px; overflow-wrap: anywhere; }
 
@@ -330,6 +339,8 @@ footer li a:hover { text-decoration: underline; }
   .head-of, form { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .people { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .people li, .who { display: grid; grid-template: repeat(4, auto) 1fr / 96px minmax(0, 1fr); gap: 0 14px; }
+  .people.plain li { display: block; }
+  .initials { font-size: 26px; }
   .people .portrait, .who .portrait { grid-row: 1 / span 5; }
   .people h3, .who h3 { margin-top: 0; }
   .people p, .contact-lines p { font-size: 15px; }

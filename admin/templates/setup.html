@@ -1,15 +1,15 @@
-{% extends "base.html" %}{% block title %}Create admin account{% endblock %}
-{% block body %}
-<div class="card narrow">
-  <h1>Create the admin account</h1>
-  <p class="muted">You will use this to sign in and update the website.</p>
-  <form method="post" action="/admin/setup" class="one">
-    <input type="hidden" name="token" value="{{ token() }}">
-    <input type="hidden" name="code" value="{{ code }}">
-    <div><label for="username">Username</label><input id="username" name="username" value="{{ username }}" autocomplete="username" minlength="3" maxlength="40" required autofocus></div>
-    <div><label for="password">Password <i>(at least 10 characters)</i></label><input id="password" name="password" type="password" autocomplete="new-password" minlength="10" required></div>
-    <div><label for="again">Password again</label><input id="again" name="again" type="password" autocomplete="new-password" minlength="10" required></div>
-    <div><button class="btn">Create account</button></div>
-  </form>
-</div>
+{% extends "door.html" %}{% block title %}Create admin account{% endblock %}
+{% block intro %}
+        <h1>Create the admin account</h1>
+        <p class="muted">You will use this to sign in and update the website.</p>
+{% endblock %}
+{% block form %}
+        <form method="post" action="/admin/setup" class="one">
+          <input type="hidden" name="token" value="{{ token() }}">
+          <input type="hidden" name="code" value="{{ code }}">
+          <div><label for="username">Username</label><input id="username" name="username" value="{{ username }}" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="40" required autofocus></div>
+          <div><label for="password">Password <i>(at least 10 characters)</i></label><div class="secret"><input id="password" name="password" type="password" autocomplete="new-password" minlength="10" required><button type="button" data-show aria-pressed="false" hidden>Show</button></div><p class="caps" role="status" data-caps></p></div>
+          <div><label for="again">Password again</label><input id="again" name="again" type="password" autocomplete="new-password" minlength="10" required></div>
+          <div><button class="btn" data-busy="Creating…">Create account</button></div>
+        </form>
 {% endblock %}

@@ -23,6 +23,7 @@ Forgot the password? Run `python server.py reset-password` and create the accoun
 | Events | The list on News & events. The newest also show on the home page. |
 | Study materials | Question papers, notes, lab manuals and timetables for each semester, as a PDF, a picture or a web link. |
 | Photos | Albums for each gallery section: Freshers, Farewell, Picnic, Seminars, Pujas and so on. New sections can be added. |
+| Faculty | Names, designations, qualifications, photos and contact details. Someone who leaves can be moved to Past faculty. |
 | Alumni | Search registrations, download them for Excel, delete wrong entries. |
 | Account | Change the password. |
 
@@ -32,15 +33,16 @@ A gallery section appears on the website once it has photos, and a semester once
 
 | Folder or file | Contents |
 | --- | --- |
-| `*.html`, `css/`, `js/` | The public pages. Edit faculty in `faculty.html` and courses in `academics.html`. |
+| `*.html`, `css/`, `js/` | The public pages. Edit courses in `academics.html`, and the HOD’s name, photo and message in `index.html` and `about.html`. |
 | `cs-syllabus-2025-28.pdf` | The current syllabus (NEP 2020). See "New syllabus" below. |
-| `data/content.js` | Notices, events, study materials and albums, written by the admin area |
+| `data/content.js` | Notices, events, study materials, albums and faculty, written by the admin area |
 | `uploads/` | Photos and PDFs uploaded by the admin |
 | PostgreSQL database `KAC` | Alumni registrations, in the table `alumni` |
 | `server.py`, `wsgi.py`, `database.py`, `admin/` | The server, its start file for web hosts, the database code and the admin pages |
 | `instance/` | Private: password hash, session key, database login, the last 30 versions of `content.js`, deleted files. **Never upload this folder to GitHub.** Git already ignores it. |
 
-The header, menu and footer are repeated in every page, so change them in all nine.
+The header, menu and footer are repeated in every page, so change them in all nine. The website address, `https://cskac.in`, is in the `<head>` of each one, for link previews and search engines.
+`404.html` is the "page not found" page.
 
 ## New syllabus
 
@@ -52,8 +54,8 @@ The header, menu and footer are repeated in every page, so change them in all ni
 ## Put it online
 
 - **With the admin area online:** use a host that runs Python (Flask) and has permanent storage. Point its WSGI setting at `wsgi.py` and turn on HTTPS, which the login needs. Create a PostgreSQL database there and put its address in `instance/database.txt` or in the `DATABASE_URL` environment variable; the table is created automatically. The setup code is in `instance/setup-code.txt`; open `/admin/setup?code=` followed by that code.
-  From then on, add notices, events, study materials and photos only in the online admin area. For changes to the pages, push them to GitHub, run `git pull` on the host and restart the site there.
-- **Without it:** any plain web host works, including GitHub Pages. Update the site on the office computer with `python server.py`, then upload the changed `data/` and `uploads/` folders. Alumni registration then works only by email.
+  From then on, add notices, events, study materials, photos and faculty only in the online admin area. For changes to the pages, push them to GitHub, run `git pull` on the host and restart the site there.
+- **Without it:** any plain web host works, including GitHub Pages. Update the site on the office computer with `python server.py`, then upload the changed `data/` and `uploads/` folders. The pages notice that `server.py` is not running: the admin link is hidden and alumni registration becomes an email.
 
 ## Alumni database
 

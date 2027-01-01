@@ -1,4 +1,4 @@
-/* Menu, notices, events, study materials, gallery and forms for the department website. No libraries needed. */
+/* Menu, notices, events, study materials, gallery, faculty and forms for the department website. No libraries needed. */
 (function () {
   'use strict';
 
@@ -8,6 +8,8 @@
     return 'mailto:' + DEPT_EMAIL + '?subject=' + encodeURIComponent(subject) +
       '&body=' + encodeURIComponent(body);
   }
+
+  document.querySelectorAll('.year').forEach(function (y) { y.textContent = new Date().getFullYear(); });
 
   // Phone menu: opens below the header. A link, the dark area or Escape closes it.
   var menuBtn = document.querySelector('.menu-btn');
@@ -36,7 +38,7 @@
     if (linked) linked.scrollIntoView({ behavior: 'instant' });   // the page is shorter now
   }
 
-  // ---------- Notices, events, study materials and photos from data/content.js ----------
+  // ---------- Notices, events, study materials, photos and faculty from data/content.js ----------
   var site = window.SITE || { notices: [], events: [], materials: [], sections: [], albums: [] };
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
@@ -220,6 +222,47 @@
       el('a', { href: 'cs-syllabus-2025-28.pdf' }, 'syllabus (PDF)'), ' for now.'));
   }
 
+  // Faculty: each part of the page shows one group. Parts without people stay hidden.
+  document.querySelectorAll('[data-faculty]').forEach(function (part) {
+    var group = part.dataset.faculty, isHead = group === 'head';
+    var people = (site.faculty || []).filter(function (p) { return p.group === group; });
+    var photos = people.some(function (p) { return p.photo; });
+    part.hidden = !people.length;
+    if (people.length) part.closest('section').hidden = false;
+
+    var portrait = function (p) {
+      if (p.photo) return Object.assign(picture(p.photo, true), { className: 'portrait' });
+      if (!photos) return null;
+      var words = p.name.replace(/^(\S+\.\s*)+/, '').split(/\s+/);   // without Mr., Mrs. or Dr.
+      var initials = el('span', { className: 'portrait initials' }, words[0].charAt(0) + (words.length > 1 ? words.pop().charAt(0) : ''));
+      initials.setAttribute('aria-hidden', 'true');
+      return initials;
+    };
+    var contacts = function (p) {
+      var box = el('div', { className: 'contact-lines' }), at = p.email.indexOf('@');
+      if (p.email) box.append(el('p', null, el('a', { href: 'mailto:' + p.email }, p.email.slice(0, at), el('wbr'), p.email.slice(at))));
+      if (p.phone) box.append(el('p', null, el('a', { href: 'tel:+91' + p.phone.replace(/\D/g, '').slice(-10) }, p.phone)));
+      if (p.link && !isHead) box.append(el('p', null, el('a', { href: p.link }, 'Personal website')));
+      return box.childNodes.length ? box : null;
+    };
+    var qualification = function (p) { return p.qualification ? el('p', { className: 'muted' }, p.qualification) : null; };
+
+    if (isHead) {
+      people.forEach(function (p) {
+        part.append(el('div', { className: photos ? 'head-of who' : '' }, portrait(p), el('div', null, el('h2', null, p.name),
+          el('p', { className: 'lead' }, p.role), qualification(p), contacts(p), el('div', { className: 'more-links' },
+            p.link ? el('p', null, el('a', { className: 'go', href: p.link }, 'Personal website')) : null,
+            el('p', null, el('a', { className: 'go', href: 'about.html#hod-message' }, 'Read the HOD’s message'))))));
+      });
+      return;
+    }
+    var list = el('ul', { className: 'people' + (photos ? '' : ' plain') });
+    people.forEach(function (p) {
+      list.append(el('li', null, portrait(p), el('h3', null, p.name), el('p', null, p.role), qualification(p), contacts(p)));
+    });
+    part.append(list);
+  });
+
   // Contact form: opens the visitor's own email app with the message filled in.
   var contact = document.getElementById('contact-form');
   if (contact) {
@@ -231,12 +274,23 @@
     });
   }
 
-  // Alumni registration: saved by the website's server
+  // Alumni registration: saved by server.py. Where the site runs without it, such as Netlify, it becomes an email.
   var alumni = document.getElementById('alumni-form');
   if (alumni) {
     var msg = document.getElementById('alumni-msg');
     var submit = alumni.querySelector('button[type=submit]');
     var company = document.getElementById('company');
+    var byEmail = !document.documentElement.classList.contains('server');
+    if (byEmail) {
+      submit.textContent = 'Send by email';
+      document.getElementById('alumni-note').textContent =
+        'This prepares an email to the department with your details. You send it from your own email app.';
+    }
+    var asEmail = function (data) {
+      var lines = [];
+      data.forEach(function (v, k) { if (v) lines.push(k.replace(/_/g, ' ') + ': ' + v); });
+      return mailto('Alumni registration', lines.join('\n'));
+    };
 
     // Add new years to the list automatically.
     var years = document.getElementById('year');
@@ -261,6 +315,11 @@
     alumni.addEventListener('submit', function (e) {
       e.preventDefault();
       var data = new URLSearchParams(new FormData(alumni));
+      if (byEmail) {
+        window.location.href = asEmail(data);
+        report('Your email app should open now with your details. Press Send there. If nothing opens, write to ' + DEPT_EMAIL + '.');
+        return;
+      }
       submit.disabled = true;
       submit.textContent = 'Submitting…';
       fetch(alumni.getAttribute('action'), { method: 'POST', body: data })
@@ -277,10 +336,7 @@
           }
         })
         .catch(function () {
-          var lines = [];
-          data.forEach(function (v, k) { if (v) lines.push(k.replace(/_/g, ' ') + ': ' + v); });
-          report('Your registration could not be saved just now. Your answers are still in the form.',
-            true, mailto('Alumni registration', lines.join('\n')));
+          report('Your registration could not be saved just now. Your answers are still in the form.', true, asEmail(data));
         })
         .then(function () {
           submit.disabled = false;

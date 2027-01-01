@@ -377,6 +377,122 @@ window.SITE = {
      "alt": "Classroom with benches and a whiteboard"
     }
    ]
+  },
+  {
+   "id": "28a577b45568",
+   "section": "freshers",
+   "title": "Aarambh",
+   "date": "2026-12-20",
+   "label": "",
+   "photos": [
+    {
+     "id": "1e56fb728717",
+     "src": "uploads/photos/1e56fb728717.jpg",
+     "thumb": "uploads/photos/1e56fb728717-small.jpg",
+     "w": 1280,
+     "h": 960,
+     "alt": "Aarambh"
+    }
+   ]
   }
- ]
+ ],
+ "faculty": [
+  {
+   "id": "staff001",
+   "group": "head",
+   "name": "Dr. Ananda Chandra Nayak",
+   "role": "Head of Department",
+   "qualification": "M.Sc., Ph.D. (IIT Guwahati)",
+   "email": "nayakanand89@gmail.com",
+   "phone": "9439530098",
+   "link": "https://sites.google.com/view/acnayak",
+   "photo": {
+    "id": "staffphoto001",
+    "src": "images/web/ananda-nayak.jpg",
+    "w": 539,
+    "h": 713,
+    "alt": "Portrait of Dr. Ananda Chandra Nayak"
+   }
+  },
+  {
+   "id": "staff002",
+   "group": "lecturer",
+   "name": "Mr. Sanjaya Kumar Swain",
+   "role": "Lecturer in Computer Science",
+   "qualification": "MCA (BPUT, Rourkela)",
+   "email": "saniayakumarswain@gmail.com",
+   "phone": "7064078792",
+   "link": "",
+   "photo": {
+    "id": "staffphoto002",
+    "src": "images/web/sanjaya-swain.jpg",
+    "w": 328,
+    "h": 410,
+    "alt": "Portrait of Mr. Sanjaya Kumar Swain"
+   }
+  },
+  {
+   "id": "staff003",
+   "group": "lecturer",
+   "name": "Mr. Subrat Kumar Patra",
+   "role": "Lecturer in Computer Science",
+   "qualification": "MCA (BPUT, Rourkela)",
+   "email": "patra.subratkumar@gmail.com",
+   "phone": "9437255685",
+   "link": "",
+   "photo": {
+    "id": "staffphoto003",
+    "src": "images/web/subrat-patra.jpg",
+    "w": 560,
+    "h": 595,
+    "alt": "Portrait of Mr. Subrat Kumar Patra"
+   }
+  },
+  {
+   "id": "staff004",
+   "group": "lecturer",
+   "name": "Mr. Jyoti Prakash Kar",
+   "role": "Lecturer in Information Technology",
+   "qualification": "MCA (Utkal University, Bhubaneswar)",
+   "email": "narayank.ba@gmail.com",
+   "phone": "9938316798",
+   "link": "",
+   "photo": {
+    "id": "staffphoto004",
+    "src": "images/web/jyoti-kar.jpg",
+    "w": 560,
+    "h": 598,
+    "alt": "Portrait of Mr. Jyoti Prakash Kar"
+   }
+  },
+  {
+   "id": "staff005",
+   "group": "lab",
+   "name": "Mr. Ranjit Kumar Parida",
+   "role": "Demonstrator",
+   "qualification": "MCA",
+   "email": "",
+   "phone": "",
+   "link": "",
+   "photo": null
+  },
+  {
+   "id": "staff006",
+   "group": "past",
+   "name": "Mrs. Saumyarani Maharana",
+   "role": "Former lecturer",
+   "qualification": "MCA (Utkal University, Vani Vihar)",
+   "email": "",
+   "phone": "",
+   "link": "",
+   "photo": {
+    "id": "staffphoto006",
+    "src": "images/web/saumyarani-maharana.jpg",
+    "w": 502,
+    "h": 620,
+    "alt": "Portrait of Mrs. Saumyarani Maharana"
+   }
+  }
+ ],
+ "materials": []
 };

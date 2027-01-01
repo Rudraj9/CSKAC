@@ -1,0 +1,22 @@
+{# The look of the pages people see before they are signed in: login.html and setup.html #}
+{% extends "base.html" %}
+{% block page %}
+  <div class="door">
+    <div class="door-pic">
+      <img src="/images/web/building.jpg" width="1600" height="683" alt="The red department building with its blue signboard">
+      <p lang="or">ତମସୋ ମା ଜ୍ୟୋତିର୍ଗମୟ</p>
+    </div>
+    <main class="door-main">
+      <a class="door-brand" href="/index.html">
+        <img src="/images/logo.png" width="172" height="172" alt="">
+        <span><b>Computer Science &amp; IT</b>Kendrapara Autonomous College</span>
+      </a>
+      <div class="door-form">
+        {% block intro %}{% endblock %}
+        {% for kind, text in get_flashed_messages(with_categories=true) %}<p class="msg {{ kind }}" role="{{ 'alert' if kind == 'bad' else 'status' }}">{{ text }}</p>{% endfor %}
+        {% block form %}{% endblock %}
+      </div>
+      <p class="door-back"><a href="/index.html">Back to the website</a></p>
+    </main>
+  </div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% block title %}Faculty{% endblock %}
+{% block body %}
+<h1>Faculty</h1>
+<div class="split">
+  <section class="card">
+    <h2>{{ "Edit details" if editing else "Add a person" }}</h2>
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="token" value="{{ token() }}">
+      <div class="full"><label for="name">Name</label><input id="name" name="name" value="{{ item.name }}" maxlength="100" placeholder="For example, Mrs. Anita Das" required></div>
+      <div class="full"><label for="role">Designation</label><input id="role" name="role" value="{{ item.role }}" maxlength="100" placeholder="For example, Lecturer in Computer Science" required></div>
+      <div class="full"><label for="group">Section</label><select id="group" name="group" required>{% for key, name in sections.items() %}<option value="{{ key }}"{% if item.group == key %} selected{% endif %}>{{ name }}</option>{% endfor %}</select><p class="small muted">If someone is transferred or retires, choose “Past faculty”. Their email and mobile number are then removed.</p></div>
+      <div class="full"><label for="qualification">Qualification <i>(optional)</i></label><input id="qualification" name="qualification" value="{{ item.qualification }}" maxlength="150" placeholder="For example, MCA (Utkal University)"></div>
+      <div class="full"><label for="photo">Photo <i>(optional)</i></label>
+        {% if item.photo %}<img class="now" src="/{{ item.photo.thumb or item.photo.src }}" alt="Current photo">{% endif %}
+        <input id="photo" name="photo" type="file" accept=".jpg,.jpeg,.png,.webp">
+        {% if item.photo %}<label class="check"><input type="checkbox" name="remove_photo">Remove the photo</label>{% endif %}
+      </div>
+      <div><label for="email">Email <i>(optional)</i></label><input id="email" name="email" type="email" value="{{ item.email }}" maxlength="200"></div>
+      <div><label for="phone">Mobile <i>(optional)</i></label><input id="phone" name="phone" type="tel" value="{{ item.phone }}" maxlength="20"></div>
+      <div class="full"><label for="link">Personal website <i>(optional)</i></label><input id="link" name="link" type="url" value="{{ item.link }}" placeholder="https://" maxlength="500"></div>
+      <p class="full small muted">Everyone can see these details, so ask the person before adding their email or mobile number.</p>
+      <div class="full btns"><button class="btn" data-busy="Saving…">{{ "Save changes" if editing else "Add to website" }}</button>{% if editing %}<a class="btn plain" href="/admin/faculty">Cancel</a>{% endif %}</div>
+    </form>
+  </section>
+  <section>
+    <h2>On the website</h2>
+    {% for name, people in groups %}
+    <h3>{{ name }}</h3>
+    {% if people %}<ul class="alist faces">
+      {% for p in people %}<li>
+        {% if p.photo %}<img src="/{{ p.photo.thumb or p.photo.src }}" alt="" loading="lazy">{% endif %}
+        <div><b>{{ p.name }}</b><span>{{ p.role }}</span></div>
+        <div class="acts"><a href="/admin/faculty/{{ p.id }}">Edit</a>
+        {% if not loop.first %}<form method="post" action="/admin/faculty/{{ p.id }}/up"><input type="hidden" name="token" value="{{ token() }}"><button class="linkish" aria-label="Move {{ p.name }} up">Move up</button></form>{% endif %}
+        <form method="post" action="/admin/faculty/{{ p.id }}/delete" data-confirm="Remove {{ p.name }} from the website completely? To keep them under Past faculty, press Cancel and use Edit."><input type="hidden" name="token" value="{{ token() }}"><button class="linkish danger">Remove</button></form></div>
+      </li>{% endfor %}
+    </ul>{% else %}<p class="muted small">Nobody yet. This section is hidden on the website.</p>{% endif %}
+    {% endfor %}
+    <p class="small muted">The Head of Department’s name, photo and message on the Home and About pages are not changed from here.</p>
+  </section>
+</div>
+{% endblock %}

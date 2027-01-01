@@ -1,12 +1,14 @@
-{% extends "base.html" %}{% block title %}Sign in{% endblock %}
-{% block body %}
-<div class="card narrow">
-  <h1>Admin login</h1>
-  <form method="post" class="one">
-    <input type="hidden" name="token" value="{{ token() }}">
-    <div><label for="username">Username</label><input id="username" name="username" value="{{ username }}" autocomplete="username" required autofocus></div>
-    <div><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
-    <div><button class="btn">Sign in</button></div>
-  </form>
-</div>
+{% extends "door.html" %}{% block title %}Sign in{% endblock %}
+{% block intro %}
+        <h1>Admin login</h1>
+        <p class="muted">Sign in to update notices, events, photos, study materials and faculty.</p>
+{% endblock %}
+{% block form %}
+        <form method="post" class="one">
+          <input type="hidden" name="token" value="{{ token() }}">
+          <div><label for="username">Username</label><input id="username" name="username" value="{{ username }}" autocomplete="username" autocapitalize="none" spellcheck="false" required{% if not username %} autofocus{% endif %}></div>
+          <div><label for="password">Password</label><div class="secret"><input id="password" name="password" type="password" autocomplete="current-password" required{% if username %} autofocus{% endif %}><button type="button" data-show aria-pressed="false" hidden>Show</button></div><p class="caps" role="status" data-caps></p></div>
+          <div><button class="btn" data-busy="Signing in…">Sign in</button></div>
+        </form>
+        <details><summary>Forgot your password?</summary><p>It can only be reset on the computer that runs the website. Ask the person who looks after it. The steps are in the README file.</p></details>
 {% endblock %}
